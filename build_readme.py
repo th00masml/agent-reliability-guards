@@ -48,13 +48,31 @@ def drift_block() -> str:
         parts.append(f"It fired in some runs on {names(mixed)}.")
     base = cells.get("v1_guard")
     if base is not None:
-        parts.append(f"On the unchanged API it raised a false alarm in {of(base['runs_with_false_alarm'], base['n'])} runs "
-                     f"and stayed silent in the {base['runs_with_duplicate_events']} runs where the model created the event twice.")
+        parts.append(f"On the unchanged API it raised a false alarm in {of(base['runs_with_false_alarm'], base['n'])} runs.")
     parts.append(f"{of(recovered, total)} runs with a changed API went on to a correct state. The guard turns a silent "
                  f"failure into a reported one where the change touches something the call stated. It does not repair "
                  f"the call and it does not clean up.")
     lines += ["", " ".join(parts)]
+    note = baseline_note(cells)
+    if note:
+        lines += ["", note]
     return "\n".join(lines)
+
+
+def baseline_note(cells: dict) -> str:
+    """Why the unchanged API shows false successes at all: the model, not the service."""
+    base, plain = cells.get("v1_guard"), cells.get("v1_noguard")
+    if base is None or plain is None or not base["runs_with_duplicate_events"]:
+        return ""
+    dup, n = base["runs_with_duplicate_events"], base["n"]
+    if not (base["false_success"] == dup and plain["false_success"] == plain["runs_with_duplicate_events"] == dup):
+        return (f"On the unchanged API the model created the same event twice in {of(dup, n)} guarded runs and "
+                f"reported done. That is a model error and outside what a postcondition on one call can see.")
+    return (f"The {of(dup, n)} false successes in the `v1` rows are a model error, not drift. In each of those runs "
+            f"the model created the same event twice and reported done. The service stored both events as asked, "
+            f"so no postcondition fails and the guard is silent. The count is the same with and without it. A "
+            f"duplicate is outside what a postcondition on one call can see. Those rows depend on the model. The "
+            f"rows for the changed API versions depend on the service.")
 
 
 def stale_block() -> str:
@@ -96,6 +114,9 @@ def short_block() -> str:
                      f"caught {len(caught)} of the {len(changed)} changes in every run and missed {len(missed)} in "
                      f"every run, a changed default that no check written from the call can see. It repaired "
                      f"nothing: {of(fixed, n)} guarded runs reached a correct state.")
+        note = baseline_note(d)
+        if note:
+            lines.append("- **Reading the baseline row of that demo.** " + note)
     s = json.loads((ROOT / "agent-stale-write-guard" / "results.json").read_text())["conditions"]
     c, g = s["C_conflict_noguard"], s["D_conflict_guard"]
     lines.append(f"- **agent-stale-write-guard.** A ticket changes between the agent's read and its write. Without "

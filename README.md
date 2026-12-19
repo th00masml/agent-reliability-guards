@@ -15,6 +15,7 @@ Both demos ask the same question: the agent says it is done, is the state actual
 
 <!-- short:start -->
 - **tool-drift-guard.** 4 silent API changes. Without the guard the agent reported success on a wrong calendar in 200 of 200 runs, with the guard in 50 of 200. The guard caught 3 of the 4 changes in every run and missed 1 in every run, a changed default that no check written from the call can see. It repaired nothing: 0 of 200 guarded runs reached a correct state.
+- **Reading the baseline row of that demo.** The 11 of 50 false successes in the `v1` rows are a model error, not drift. In each of those runs the model created the same event twice and reported done. The service stored both events as asked, so no postcondition fails and the guard is silent. The count is the same with and without it. A duplicate is outside what a postcondition on one call can see. Those rows depend on the model. The rows for the changed API versions depend on the service.
 - **agent-stale-write-guard.** A ticket changes between the agent's read and its write. Without the guard 50 of 50 runs overwrote the other change and reported success, with the guard 0 of 50. The guard rejects the stale write and stops there. It does not finish the task: the agent ended 50 of 50 of those runs with status failed.
 <!-- short:end -->
 
@@ -54,7 +55,9 @@ Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, temperature 0, 50 tasks per cell.
 | v5, meaning changed | no | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
 | v5, meaning changed | yes | 0 of 50 | 0 of 50 | 50 of 50 | 0 of 50 | 50 of 50 |
 
-The guard fired in every run on `v2`, `v3`, `v5`. It fired in no run on `v4`, where the stored event is exactly what the call asked for. On the unchanged API it raised a false alarm in 0 of 50 runs and stayed silent in the 11 runs where the model created the event twice. 0 of 200 runs with a changed API went on to a correct state. The guard turns a silent failure into a reported one where the change touches something the call stated. It does not repair the call and it does not clean up.
+The guard fired in every run on `v2`, `v3`, `v5`. It fired in no run on `v4`, where the stored event is exactly what the call asked for. On the unchanged API it raised a false alarm in 0 of 50 runs. 0 of 200 runs with a changed API went on to a correct state. The guard turns a silent failure into a reported one where the change touches something the call stated. It does not repair the call and it does not clean up.
+
+The 11 of 50 false successes in the `v1` rows are a model error, not drift. In each of those runs the model created the same event twice and reported done. The service stored both events as asked, so no postcondition fails and the guard is silent. The count is the same with and without it. A duplicate is outside what a postcondition on one call can see. Those rows depend on the model. The rows for the changed API versions depend on the service.
 <!-- drift:end -->
 
 Details, the second results table and the limits of the test are in [tool-drift-guard/README.md](tool-drift-guard/README.md).

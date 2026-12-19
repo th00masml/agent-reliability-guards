@@ -17,11 +17,13 @@ The guard turns a silent failure into a reported one. It does not repair the cal
 - Guard on: the guard fired in every run for the renamed field (`v2`), the changed type (`v3`), the changed meaning of the start time (`v5`), and no run there ended as done with a wrong calendar.
 - On the unchanged API the guard raised a false alarm in no run.
 
+**The false successes on the unchanged API are a model error, not drift.** The tables below show 11 of 50 false successes on the unchanged API, with the guard off and on. Every one of them is a run where the model created the same event twice and reported done. The service did what it was asked both times, so each stored event matches the call that created it and no postcondition fails. That is why the guard is silent there: a duplicate is outside what a postcondition on one call can see. Which runs have a duplicate depends on the model. Everything in the rows for the changed API versions depends on the service.
+
 **What the guard cannot do.**
 
 - It missed the changed default (`v4`) in every run. There the stored event is exactly what the call asked for, so a check written from the call has nothing to compare.
 - It does not repair. Of the 200 guarded runs on a changed API, 0 went on to a correct state, and 200 left the wrong event in the service.
-- It checks one call at a time. On the unchanged API the model created the same event twice in 11 of 50 runs and the guard stayed silent.
+- It checks one call at a time and never looks at the calendar as a whole, so it does not see the duplicates described above.
 <!-- summary:end -->
 
 **See it without a model.** `make demo` sends the old call to every API version, with and without the guard, and prints what the service stored. It takes a few seconds. `make verify` scores the saved transcripts again and checks that they give the numbers in `results.json`.

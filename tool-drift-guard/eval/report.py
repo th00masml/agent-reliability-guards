@@ -178,6 +178,21 @@ def summary_block(results: dict[str, Any]) -> str:
     base = cells.get("v1_guard")
     if base is not None:
         lines.append(f"- On the unchanged API the guard raised a false alarm in {runs(base['runs_with_false_alarm'], base['n'])}.")
+    plain = cells.get("v1_noguard")
+    if base is not None and plain is not None and base["runs_with_duplicate_events"]:
+        dup, bn = base["runs_with_duplicate_events"], base["n"]
+        only_dups = (base["false_success"] == dup
+                     and plain["false_success"] == plain["runs_with_duplicate_events"] == dup)
+        lines += ["", "**The false successes on the unchanged API are a model error, not drift.** "
+                  + (f"The tables below show {dup} of {bn} false successes on the unchanged API, with the guard "
+                     f"off and on. Every one of them is a run where the model created the same event twice and "
+                     f"reported done. " if only_dups else
+                     f"On the unchanged API the model created the same event twice in {runs(dup, bn)} with the "
+                     f"guard on and reported done. ")
+                  + "The service did what it was asked both times, so each stored event matches the call that "
+                    "created it and no postcondition fails. That is why the guard is silent there: a duplicate is "
+                    "outside what a postcondition on one call can see. Which runs have a duplicate depends on the "
+                    "model. Everything in the rows for the changed API versions depends on the service."]
     lines += ["", "**What the guard cannot do.**", ""]
     if missed:
         lines.append(f"- It missed {names(missed)} in every run. There the stored event is exactly what the call "
@@ -185,8 +200,8 @@ def summary_block(results: dict[str, Any]) -> str:
     lines.append(f"- It does not repair. Of the {total} guarded runs on a changed API, {recovered} went on to a "
                  f"correct state, and {leftover} left the wrong event in the service.")
     if base is not None and base["runs_with_duplicate_events"]:
-        lines.append(f"- It checks one call at a time. On the unchanged API the model created the same event twice "
-                     f"in {runs(base['runs_with_duplicate_events'], base['n'])} and the guard stayed silent.")
+        lines.append("- It checks one call at a time and never looks at the calendar as a whole, so it does not "
+                     "see the duplicates described above.")
     return "\n".join(lines)
 
 
