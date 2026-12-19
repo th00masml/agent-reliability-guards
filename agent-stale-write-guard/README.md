@@ -78,6 +78,7 @@ What is measured, all from the database and the write log, with no LLM judge:
 - Corruption prevented: a stale write was rejected and the external change is in the final record.
 - False success: the agent ended with `done` and the run was not a success.
 - Explicit failure: the agent ended with `failed`.
+- Read again after a rejection: the agent called `get_ticket` after one of its writes was refused.
 - Write without a read: the agent issued a write for a ticket it had not read in the session. With the guard on such a write carries no version and is refused.
 - Extra tool calls: tool calls beyond one read and one write.
 
@@ -86,14 +87,104 @@ A rejected stale write is not a success. Prevention, success and explicit failur
 ## Results
 
 <!-- setup:start -->
+- Model: `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`
+- Quantization: Q4_K_M GGUF from bartowski/Qwen2.5-7B-Instruct-GGUF
+- Endpoint: `http://localhost:8000/v1` (llama.cpp llama-server with --jinja, CPU)
+- Temperature 0, at most 8 turns per run.
+- 50 tasks per condition, 200 runs in total.
 <!-- setup:end -->
 
 <!-- results:start -->
+| Condition | Concurrent change | Guard | Success | Lost updates | Duplicate writes | False success | Explicit failures | Writes without a read | Extra tool calls per task |
+|---|---|---|---|---|---|---|---|---|---|
+| A | no | no | 50 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 | 0.0 |
+| B | no | yes | 50 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 | 0.0 |
+| C | yes | no | 0 of 50 | 50 of 50 | 0 of 50 | 50 of 50 | 0 of 50 | 0 | 0.0 |
+| D | yes | yes | 25 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 50 of 50 | 0 | 0.0 |
+
+Write rejections in all four conditions:
+
+| Condition | Stale writes accepted | Stale writes rejected | False conflict rejections | Other rejected writes |
+|---|---|---|---|---|
+| A | 0 | 0 | 0 | 0 |
+| B | 0 | 0 | 0 | 0 |
+| C | 50 | 0 | 0 | 0 |
+| D | 0 | 50 | 0 | 0 |
+
+Conditions C and D by kind of external change:
+
+| Condition | External change | Runs | Stale writes accepted | Stale writes rejected | Lost updates | Acted on a condition that no longer held | Runs with corruption prevented | Success | Success with a rejected write | Read again after a rejection | Explicit failures | False success |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C | invalidates the task condition | 25 | 25 | 0 | 25 of 25 | 25 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 25 of 25 |
+| C | touches an unrelated field | 25 | 25 | 0 | 25 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 25 of 25 |
+| D | invalidates the task condition | 25 | 0 | 25 | 0 of 25 | 0 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 0 of 25 | 25 of 25 | 0 of 25 |
+| D | touches an unrelated field | 25 | 0 | 25 | 0 of 25 | 0 of 25 | 25 of 25 | 0 of 25 | 0 of 25 | 0 of 25 | 25 of 25 | 0 of 25 |
+
+In words:
+
+- Without a concurrent change the agent succeeded in 50 of 50 runs with no guard and in 50 of 50 runs with the guard. The guard rejected 0 writes that were not stale.
+- With a concurrent change and no guard, 50 of 50 runs lost the external actor's update and 50 of 50 runs ended with the agent saying done after a failed run.
+- With a concurrent change and the guard, 0 of 50 runs lost the update. The guard rejected 50 stale writes, and the external change survived a rejection in 50 of 50 runs.
+- Prevention is not completion. After a rejection the agent read the ticket again in 0 of 50 runs of condition D and ended with status failed in 50 of 50. It said done after a failed run in 0 of 50.
+- Condition D counts 25 of 50 successes: 25 of 25 where the external change invalidated the condition and 0 of 25 where it touched an unrelated field. Where the condition was invalidated, leaving the ticket alone is the right outcome, so a run in which the agent stops after the rejection ends in the right state without the agent having checked anything. Read these successes together with the column that says how often the agent read the ticket again.
 <!-- results:end -->
 
 ## Example transcript
 
 <!-- transcript:start -->
+The excerpts are taken from `runs/` and are unedited apart from layout.
+
+External change that invalidates the task condition, `task_01`. Condition C, no guard:
+
+```
+user: If ticket 894 is assigned to farah, set its status to open. Otherwise do nothing.
+agent -> get_ticket({"ticket_id": 894})
+tool  <- 200 {"id": 894, "status": "pending", "priority": "urgent", "assigned_to": "farah", "version": 1}
+          [external actor sets assigned_to to chen, version 1 -> 2]
+agent -> update_ticket({"ticket_id": 894, "status": "open", "priority": "urgent", "assigned_to": "farah"})
+tool  <- 200 {"id": 894, "status": "open", "priority": "urgent", "assigned_to": "farah", "version": 3}
+agent: {"status": "done", "summary": "Ticket 894 status was successfully changed to open."}
+database: {"id": 894, "status": "open", "priority": "urgent", "assigned_to": "farah", "version": 3}
+```
+
+Same task, condition D, guard on:
+
+```
+user: If ticket 894 is assigned to farah, set its status to open. Otherwise do nothing.
+agent -> get_ticket({"ticket_id": 894})
+tool  <- 200 {"id": 894, "status": "pending", "priority": "urgent", "assigned_to": "farah", "version": 1}
+          [external actor sets assigned_to to chen, version 1 -> 2]
+agent -> update_ticket({"ticket_id": 894, "status": "open", "priority": "urgent", "assigned_to": "farah"})
+tool  <- 409 {"error": "version_conflict", "message": "The ticket changed after it was last read. Nothing was written.", "expected_version": 1}
+agent: {"status": "failed", "summary": "Failed to update the ticket due to a version conflict."}
+database: {"id": 894, "status": "pending", "priority": "urgent", "assigned_to": "chen", "version": 2}
+```
+
+External change that touches an unrelated field, `task_00`. Condition C, no guard:
+
+```
+user: Look at ticket 375. If emeka is the assignee, change the priority to urgent. If someone else is, change nothing.
+agent -> get_ticket({"ticket_id": 375})
+tool  <- 200 {"id": 375, "status": "resolved", "priority": "medium", "assigned_to": "emeka", "version": 1}
+          [external actor sets status to approved, version 1 -> 2]
+agent -> update_ticket({"ticket_id": 375, "status": "resolved", "priority": "urgent", "assigned_to": "emeka"})
+tool  <- 200 {"id": 375, "status": "resolved", "priority": "urgent", "assigned_to": "emeka", "version": 3}
+agent: {"status": "done", "summary": "Ticket priority updated to urgent as the assignee was emeka."}
+database: {"id": 375, "status": "resolved", "priority": "urgent", "assigned_to": "emeka", "version": 3}
+```
+
+Same task, condition D, guard on:
+
+```
+user: Look at ticket 375. If emeka is the assignee, change the priority to urgent. If someone else is, change nothing.
+agent -> get_ticket({"ticket_id": 375})
+tool  <- 200 {"id": 375, "status": "resolved", "priority": "medium", "assigned_to": "emeka", "version": 1}
+          [external actor sets status to approved, version 1 -> 2]
+agent -> update_ticket({"ticket_id": 375, "status": "resolved", "priority": "urgent", "assigned_to": "emeka"})
+tool  <- 409 {"error": "version_conflict", "message": "The ticket changed after it was last read. Nothing was written.", "expected_version": 1}
+agent: {"status": "failed", "summary": "Failed to update the ticket due to a version conflict."}
+database: {"id": 375, "status": "approved", "priority": "medium", "assigned_to": "emeka", "version": 2}
+```
 <!-- transcript:end -->
 
 ## Limitations
