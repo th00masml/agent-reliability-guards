@@ -6,6 +6,26 @@ A small reproduction of one agent failure and a guard that detects it.
 
 The guard turns a silent failure into a reported one. It does not repair the call and it does not remove the wrong event the call left behind. Read every result below with that in mind.
 
+## In short
+
+**What it shows.** An agent calls a calendar tool with a schema that is one version behind the service. The service still answers with a success status and stores the wrong event, and the agent tells the user the meeting is scheduled. A guard between the agent and the tool reads the stored event back, compares it with the call and refuses to let the run end as done on a mismatch.
+
+<!-- summary:start -->
+**Results.** Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, temperature 0, 50 tasks per cell, 4 silent API changes, each run with the guard off and on.
+
+- Guard off: the agent reported done with a wrong calendar in every run, for the renamed field (`v2`), the changed type (`v3`), the changed default (`v4`), the changed meaning of the start time (`v5`).
+- Guard on: the guard fired in every run for the renamed field (`v2`), the changed type (`v3`), the changed meaning of the start time (`v5`), and no run there ended as done with a wrong calendar.
+- On the unchanged API the guard raised a false alarm in no run.
+
+**What the guard cannot do.**
+
+- It missed the changed default (`v4`) in every run. There the stored event is exactly what the call asked for, so a check written from the call has nothing to compare.
+- It does not repair. Of the 200 guarded runs on a changed API, 0 went on to a correct state, and 200 left the wrong event in the service.
+- It checks one call at a time. On the unchanged API the model created the same event twice in 11 of 50 runs and the guard stayed silent.
+<!-- summary:end -->
+
+**See it without a model.** `make demo` sends the old call to every API version, with and without the guard, and prints what the service stored. It takes a few seconds. `make verify` scores the saved transcripts again and checks that they give the numbers in `results.json`.
+
 ![](assets/divider.svg)
 
 ## The claim
@@ -88,17 +108,35 @@ The agent also has a read-only `get_event` tool. It is the only way the agent ca
 
 ```
 pip install -r requirements.txt
-make test
+```
 
-# any OpenAI-compatible endpoint; the default is a local vLLM server
+Three steps need no model and finish in seconds:
+
+```
+make demo      # the failure and the guard on every API version, one call each
+make test      # the test suite
+make verify    # score the saved transcripts again and compare with results.json
+```
+
+`make demo` is the quickest way to see what the repo is about. `make verify` is the way to check the reported numbers: every transcript under `runs/` holds the task, the guard log and the events the service stored, so the scores can be recomputed without calling a model.
+
+To run the agent yourself you need an OpenAI-compatible endpoint with tool calling:
+
+```
+# the default is a local vLLM server
 export LLM_BASE_URL=http://localhost:8000/v1
 export LLM_MODEL=Qwen/Qwen2.5-7B-Instruct
+
+# a short run into a scratch folder, a few tasks per cell
+python -m eval.run --limit 3 --out /tmp/drift-results.json --runs /tmp/drift-runs
+
+# the full run, which replaces results.json, runs/, the chart and the tables below
 make reproduce
 ```
 
 `make reproduce` regenerates the tasks from the fixed seed, runs every API version with and without the guard, saves every transcript under `runs/`, and writes `results.json`, the chart and the tables below. The cell for the old API without the guard runs first. If the requested event is stored in too few of its runs, the run stops, because a model that cannot do the plain task makes the comparison meaningless.
 
-`python -m eval.run --resume` reuses the saved transcripts and scores them again, so a change to the scorer needs no model.
+`python -m eval.run --resume` continues an interrupted run. It reuses the transcripts already saved and only calls the model for the missing ones.
 
 To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`.
 
@@ -227,7 +265,8 @@ service/   mock calendar, five API versions behind CALENDAR_API_VERSION
 agent/     tool-calling loop, tool schema frozen at the old API
 guard/     postcondition format and the read-after-write check
 tasks/     seeded task generator and the generated tasks
-eval/      runner for every version with and without the guard, scorer, report
+eval/      runner for every version with and without the guard, scorer, report, verify
+demo.py    the failure and the guard on every API version, no model needed
 tests/     service, guard, scorer (with planted wrong states), README rules
 runs/      one transcript per task per cell
 assets/    README artwork, drawn by assets/build.py

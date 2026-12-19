@@ -1,6 +1,14 @@
 PYTHON ?= python
 
-.PHONY: test readme
+.PHONY: demo verify test readme
+
+# No model needed. Shows the API drift failure and the guard in a few seconds.
+demo:
+	$(MAKE) -C tool-drift-guard demo PYTHON=$(PYTHON)
+
+# No model needed. Recomputes the tool-drift-guard scores from the saved transcripts.
+verify:
+	$(MAKE) -C tool-drift-guard verify PYTHON=$(PYTHON)
 
 test:
 	$(MAKE) -C tool-drift-guard test PYTHON=$(PYTHON)

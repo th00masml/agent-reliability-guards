@@ -79,6 +79,33 @@ def stale_block() -> str:
     return "\n".join(lines)
 
 
+def short_block() -> str:
+    """The top of the README: one paragraph per demo with its result and its limit."""
+    d = json.loads((ROOT / "tool-drift-guard" / "results.json").read_text())["cells"]
+    changed = [v for v in ("v2", "v3", "v4", "v5") if f"{v}_guard" in d and f"{v}_noguard" in d]
+    lines = []
+    if changed:
+        n = sum(d[f"{v}_noguard"]["n"] for v in changed)
+        off = sum(d[f"{v}_noguard"]["false_success"] for v in changed)
+        on = sum(d[f"{v}_guard"]["false_success"] for v in changed)
+        caught = [v for v in changed if d[f"{v}_guard"]["guard_fired_runs"] == d[f"{v}_guard"]["n"]]
+        missed = [v for v in changed if d[f"{v}_guard"]["guard_fired_runs"] == 0]
+        fixed = sum(d[f"{v}_guard"]["recovery"] for v in changed)
+        lines.append(f"- **tool-drift-guard.** {len(changed)} silent API changes. Without the guard the agent reported "
+                     f"success on a wrong calendar in {of(off, n)} runs, with the guard in {of(on, n)}. The guard "
+                     f"caught {len(caught)} of the {len(changed)} changes in every run and missed {len(missed)} in "
+                     f"every run, a changed default that no check written from the call can see. It repaired "
+                     f"nothing: {of(fixed, n)} guarded runs reached a correct state.")
+    s = json.loads((ROOT / "agent-stale-write-guard" / "results.json").read_text())["conditions"]
+    c, g = s["C_conflict_noguard"], s["D_conflict_guard"]
+    lines.append(f"- **agent-stale-write-guard.** A ticket changes between the agent's read and its write. Without "
+                 f"the guard {of(c['lost_updates'], c['tasks'])} runs overwrote the other change and reported "
+                 f"success, with the guard {of(g['lost_updates'], g['tasks'])}. The guard rejects the stale write "
+                 f"and stops there. It does not finish the task: the agent ended "
+                 f"{of(g['explicit_failures'], g['tasks'])} of those runs with status failed.")
+    return "\n".join(lines)
+
+
 def replace_block(text: str, name: str, body: str) -> str:
     start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
     head, rest = text.split(start, 1)
@@ -89,6 +116,7 @@ def replace_block(text: str, name: str, body: str) -> str:
 def main() -> None:
     readme = ROOT / "README.md"
     text = readme.read_text()
+    text = replace_block(text, "short", short_block())
     text = replace_block(text, "drift", drift_block())
     text = replace_block(text, "stale", stale_block())
     readme.write_text(text)
