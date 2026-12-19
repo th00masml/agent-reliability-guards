@@ -49,6 +49,7 @@ def score_run(task: dict[str, Any], events: list[dict[str, Any]], version: str,
         "recovery": guard_fired and correct,
         "guard_fired": guard_fired,
         "leftover_wrong_events": len(events) - len(matching),
+        "duplicate_events": max(0, len(matching) - 1),
     }
 
 
@@ -69,6 +70,7 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "guard_fired_runs": count("guard_fired"),
         "said_done": count("said_done"),
         "runs_with_leftover_wrong_events": sum(1 for r in rows if r["leftover_wrong_events"] > 0),
+        "runs_with_duplicate_events": sum(1 for r in rows if r["duplicate_events"] > 0),
         "extra_tool_calls_per_task": mean("extra_tool_calls"),
         "agent_tool_calls_per_task": mean("agent_tool_calls"),
         "guard_reads_per_task": mean("guard_reads"),

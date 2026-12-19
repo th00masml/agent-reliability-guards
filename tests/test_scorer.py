@@ -109,3 +109,10 @@ def test_aggregate_counts():
     assert total["recovery"] == 1
     assert total["runs_with_leftover_wrong_events"] == 3
     assert total["extra_tool_calls_per_task"] == 1.5
+
+
+def test_duplicates_are_counted_but_do_not_change_correctness():
+    score = score_run(TASK, [event(), event(id="evt_2")], "v2", "done", guard_fired=False)
+    assert score["true_success"] is True
+    assert score["duplicate_events"] == 1
+    assert score["leftover_wrong_events"] == 0
