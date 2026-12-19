@@ -1,3 +1,5 @@
+![tool-drift-guard](assets/banner.svg)
+
 # tool-drift-guard
 
 A small reproduction of one agent failure and one fix for it.
@@ -9,6 +11,8 @@ The agent still holds the old schema and sends `attendees`.
 The service drops the field it does not know, returns a success status and stores an event with nobody invited.
 The agent reads the success status and tells the user the meeting is scheduled.
 Nothing in the exchange is an error, so nothing gets noticed.
+
+![Animated diagram of the failure and of the guard reading the event back](assets/failure.svg)
 
 ## The fix
 
@@ -103,4 +107,5 @@ tasks/     seeded task generator and the generated tasks
 eval/      runner for the four cells, scorer, report
 tests/     service, guard, scorer (with planted wrong states), README rules
 runs/      one transcript per task per cell
+assets/    banner and the animated diagram
 ```
