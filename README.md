@@ -107,5 +107,5 @@ tasks/     seeded task generator and the generated tasks
 eval/      runner for the four cells, scorer, report
 tests/     service, guard, scorer (with planted wrong states), README rules
 runs/      one transcript per task per cell
-assets/    banner and the animated diagram
+assets/    pixel-art banner and animated diagram, drawn by assets/build.py
 ```
