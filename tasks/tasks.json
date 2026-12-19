@@ -1,0 +1,535 @@
+{
+  "seed": 20250314,
+  "tasks": [
+    {
+      "id": "task_01",
+      "title": "Hiring sync 1",
+      "start": "2025-05-05T09:30:00",
+      "attendees": [
+        "ines.moreau@example.org",
+        "oskar.lind@example.org",
+        "dalia.haddad@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Hiring sync 1\" starting at 2025-05-05T09:30:00 and invite ines.moreau@example.org, oskar.lind@example.org, dalia.haddad@example.org."
+    },
+    {
+      "id": "task_02",
+      "title": "Pricing workshop 2",
+      "start": "2025-04-26T13:30:00",
+      "attendees": [
+        "hana.sato@example.org",
+        "amara.okafor@example.org",
+        "emil.novak@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 2\" starting at 2025-04-26T13:30:00 and invite hana.sato@example.org, amara.okafor@example.org, emil.novak@example.org."
+    },
+    {
+      "id": "task_03",
+      "title": "Onboarding session 3",
+      "start": "2025-05-04T09:00:00",
+      "attendees": [
+        "amara.okafor@example.org",
+        "hana.sato@example.org",
+        "emil.novak@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Onboarding session 3\" starting at 2025-05-04T09:00:00 and invite amara.okafor@example.org, hana.sato@example.org, emil.novak@example.org."
+    },
+    {
+      "id": "task_04",
+      "title": "Quarterly forecast 4",
+      "start": "2025-03-25T08:00:00",
+      "attendees": [
+        "dalia.haddad@example.org",
+        "farah.siddiqui@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Quarterly forecast 4\" starting at 2025-03-25T08:00:00 and invite dalia.haddad@example.org, farah.siddiqui@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_05",
+      "title": "Customer interview 5",
+      "start": "2025-04-22T15:30:00",
+      "attendees": [
+        "ben.keller@example.org",
+        "ines.moreau@example.org",
+        "emil.novak@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Customer interview 5\" starting at 2025-04-22T15:30:00 and invite ben.keller@example.org, ines.moreau@example.org, emil.novak@example.org."
+    },
+    {
+      "id": "task_06",
+      "title": "Customer interview 6",
+      "start": "2025-03-26T08:00:00",
+      "attendees": [
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Customer interview 6\" starting at 2025-03-26T08:00:00 and invite oskar.lind@example.org."
+    },
+    {
+      "id": "task_07",
+      "title": "Pricing workshop 7",
+      "start": "2025-05-15T10:00:00",
+      "attendees": [
+        "dalia.haddad@example.org",
+        "chen.wei@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 7\" starting at 2025-05-15T10:00:00 and invite dalia.haddad@example.org, chen.wei@example.org."
+    },
+    {
+      "id": "task_08",
+      "title": "Contract walkthrough 8",
+      "start": "2025-04-20T12:00:00",
+      "attendees": [
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Contract walkthrough 8\" starting at 2025-04-20T12:00:00 and invite oskar.lind@example.org."
+    },
+    {
+      "id": "task_09",
+      "title": "Budget review 9",
+      "start": "2025-03-17T08:30:00",
+      "attendees": [
+        "emil.novak@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Budget review 9\" starting at 2025-03-17T08:30:00 and invite emil.novak@example.org."
+    },
+    {
+      "id": "task_10",
+      "title": "Security review 10",
+      "start": "2025-04-03T11:00:00",
+      "attendees": [
+        "farah.siddiqui@example.org",
+        "mina.park@example.org",
+        "goran.petrov@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Security review 10\" starting at 2025-04-03T11:00:00 and invite farah.siddiqui@example.org, mina.park@example.org, goran.petrov@example.org."
+    },
+    {
+      "id": "task_11",
+      "title": "Incident retro 11",
+      "start": "2025-05-08T15:30:00",
+      "attendees": [
+        "goran.petrov@example.org",
+        "noor.aziz@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Incident retro 11\" starting at 2025-05-08T15:30:00 and invite goran.petrov@example.org, noor.aziz@example.org."
+    },
+    {
+      "id": "task_12",
+      "title": "Roadmap check-in 12",
+      "start": "2025-04-19T16:00:00",
+      "attendees": [
+        "hana.sato@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Roadmap check-in 12\" starting at 2025-04-19T16:00:00 and invite hana.sato@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_13",
+      "title": "Incident retro 13",
+      "start": "2025-03-18T14:00:00",
+      "attendees": [
+        "goran.petrov@example.org",
+        "kavya.rao@example.org",
+        "noor.aziz@example.org",
+        "chen.wei@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Incident retro 13\" starting at 2025-03-18T14:00:00 and invite goran.petrov@example.org, kavya.rao@example.org, noor.aziz@example.org, chen.wei@example.org."
+    },
+    {
+      "id": "task_14",
+      "title": "Sprint planning 14",
+      "start": "2025-04-09T08:30:00",
+      "attendees": [
+        "oskar.lind@example.org",
+        "noor.aziz@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Sprint planning 14\" starting at 2025-04-09T08:30:00 and invite oskar.lind@example.org, noor.aziz@example.org."
+    },
+    {
+      "id": "task_15",
+      "title": "Design critique 15",
+      "start": "2025-03-31T11:30:00",
+      "attendees": [
+        "chen.wei@example.org",
+        "amara.okafor@example.org",
+        "emil.novak@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Design critique 15\" starting at 2025-03-31T11:30:00 and invite chen.wei@example.org, amara.okafor@example.org, emil.novak@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_16",
+      "title": "Pricing workshop 16",
+      "start": "2025-04-14T10:00:00",
+      "attendees": [
+        "hana.sato@example.org",
+        "kavya.rao@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 16\" starting at 2025-04-14T10:00:00 and invite hana.sato@example.org, kavya.rao@example.org."
+    },
+    {
+      "id": "task_17",
+      "title": "Pricing workshop 17",
+      "start": "2025-05-15T10:00:00",
+      "attendees": [
+        "amara.okafor@example.org",
+        "dalia.haddad@example.org",
+        "ines.moreau@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 17\" starting at 2025-05-15T10:00:00 and invite amara.okafor@example.org, dalia.haddad@example.org, ines.moreau@example.org."
+    },
+    {
+      "id": "task_18",
+      "title": "Data audit 18",
+      "start": "2025-04-13T15:30:00",
+      "attendees": [
+        "kavya.rao@example.org",
+        "hana.sato@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Data audit 18\" starting at 2025-04-13T15:30:00 and invite kavya.rao@example.org, hana.sato@example.org."
+    },
+    {
+      "id": "task_19",
+      "title": "Quarterly forecast 19",
+      "start": "2025-04-01T12:30:00",
+      "attendees": [
+        "hana.sato@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Quarterly forecast 19\" starting at 2025-04-01T12:30:00 and invite hana.sato@example.org."
+    },
+    {
+      "id": "task_20",
+      "title": "Design critique 20",
+      "start": "2025-04-01T12:00:00",
+      "attendees": [
+        "oskar.lind@example.org",
+        "farah.siddiqui@example.org",
+        "ben.keller@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Design critique 20\" starting at 2025-04-01T12:00:00 and invite oskar.lind@example.org, farah.siddiqui@example.org, ben.keller@example.org."
+    },
+    {
+      "id": "task_21",
+      "title": "Hiring sync 21",
+      "start": "2025-04-11T11:00:00",
+      "attendees": [
+        "dalia.haddad@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Hiring sync 21\" starting at 2025-04-11T11:00:00 and invite dalia.haddad@example.org."
+    },
+    {
+      "id": "task_22",
+      "title": "Quarterly forecast 22",
+      "start": "2025-04-17T17:00:00",
+      "attendees": [
+        "farah.siddiqui@example.org",
+        "oskar.lind@example.org",
+        "kavya.rao@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Quarterly forecast 22\" starting at 2025-04-17T17:00:00 and invite farah.siddiqui@example.org, oskar.lind@example.org, kavya.rao@example.org."
+    },
+    {
+      "id": "task_23",
+      "title": "Sprint planning 23",
+      "start": "2025-03-23T12:00:00",
+      "attendees": [
+        "hana.sato@example.org",
+        "luis.ortega@example.org",
+        "emil.novak@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Sprint planning 23\" starting at 2025-03-23T12:00:00 and invite hana.sato@example.org, luis.ortega@example.org, emil.novak@example.org."
+    },
+    {
+      "id": "task_24",
+      "title": "Contract walkthrough 24",
+      "start": "2025-05-07T15:00:00",
+      "attendees": [
+        "ines.moreau@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Contract walkthrough 24\" starting at 2025-05-07T15:00:00 and invite ines.moreau@example.org."
+    },
+    {
+      "id": "task_25",
+      "title": "Release readiness 25",
+      "start": "2025-03-19T17:30:00",
+      "attendees": [
+        "dalia.haddad@example.org",
+        "ines.moreau@example.org",
+        "goran.petrov@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Release readiness 25\" starting at 2025-03-19T17:30:00 and invite dalia.haddad@example.org, ines.moreau@example.org, goran.petrov@example.org."
+    },
+    {
+      "id": "task_26",
+      "title": "Incident retro 26",
+      "start": "2025-04-17T15:30:00",
+      "attendees": [
+        "jonas.berg@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Incident retro 26\" starting at 2025-04-17T15:30:00 and invite jonas.berg@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_27",
+      "title": "Release readiness 27",
+      "start": "2025-04-12T11:30:00",
+      "attendees": [
+        "jonas.berg@example.org",
+        "hana.sato@example.org",
+        "ines.moreau@example.org",
+        "mina.park@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Release readiness 27\" starting at 2025-04-12T11:30:00 and invite jonas.berg@example.org, hana.sato@example.org, ines.moreau@example.org, mina.park@example.org."
+    },
+    {
+      "id": "task_28",
+      "title": "Quarterly forecast 28",
+      "start": "2025-04-15T13:30:00",
+      "attendees": [
+        "farah.siddiqui@example.org",
+        "mina.park@example.org",
+        "ines.moreau@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Quarterly forecast 28\" starting at 2025-04-15T13:30:00 and invite farah.siddiqui@example.org, mina.park@example.org, ines.moreau@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_29",
+      "title": "Security review 29",
+      "start": "2025-04-06T12:00:00",
+      "attendees": [
+        "luis.ortega@example.org",
+        "noor.aziz@example.org",
+        "hana.sato@example.org",
+        "dalia.haddad@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Security review 29\" starting at 2025-04-06T12:00:00 and invite luis.ortega@example.org, noor.aziz@example.org, hana.sato@example.org, dalia.haddad@example.org."
+    },
+    {
+      "id": "task_30",
+      "title": "Pricing workshop 30",
+      "start": "2025-04-05T08:00:00",
+      "attendees": [
+        "emil.novak@example.org",
+        "jonas.berg@example.org",
+        "chen.wei@example.org",
+        "luis.ortega@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 30\" starting at 2025-04-05T08:00:00 and invite emil.novak@example.org, jonas.berg@example.org, chen.wei@example.org, luis.ortega@example.org."
+    },
+    {
+      "id": "task_31",
+      "title": "Onboarding session 31",
+      "start": "2025-05-15T14:00:00",
+      "attendees": [
+        "luis.ortega@example.org",
+        "jonas.berg@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Onboarding session 31\" starting at 2025-05-15T14:00:00 and invite luis.ortega@example.org, jonas.berg@example.org."
+    },
+    {
+      "id": "task_32",
+      "title": "Data audit 32",
+      "start": "2025-04-08T17:30:00",
+      "attendees": [
+        "noor.aziz@example.org",
+        "amara.okafor@example.org",
+        "mina.park@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Data audit 32\" starting at 2025-04-08T17:30:00 and invite noor.aziz@example.org, amara.okafor@example.org, mina.park@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_33",
+      "title": "Pricing workshop 33",
+      "start": "2025-03-27T12:30:00",
+      "attendees": [
+        "amara.okafor@example.org",
+        "farah.siddiqui@example.org",
+        "luis.ortega@example.org",
+        "mina.park@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 33\" starting at 2025-03-27T12:30:00 and invite amara.okafor@example.org, farah.siddiqui@example.org, luis.ortega@example.org, mina.park@example.org."
+    },
+    {
+      "id": "task_34",
+      "title": "Data audit 34",
+      "start": "2025-03-25T17:30:00",
+      "attendees": [
+        "goran.petrov@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Data audit 34\" starting at 2025-03-25T17:30:00 and invite goran.petrov@example.org."
+    },
+    {
+      "id": "task_35",
+      "title": "Pricing workshop 35",
+      "start": "2025-05-15T10:00:00",
+      "attendees": [
+        "oskar.lind@example.org",
+        "hana.sato@example.org",
+        "amara.okafor@example.org",
+        "noor.aziz@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 35\" starting at 2025-05-15T10:00:00 and invite oskar.lind@example.org, hana.sato@example.org, amara.okafor@example.org, noor.aziz@example.org."
+    },
+    {
+      "id": "task_36",
+      "title": "Design critique 36",
+      "start": "2025-05-11T08:30:00",
+      "attendees": [
+        "noor.aziz@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Design critique 36\" starting at 2025-05-11T08:30:00 and invite noor.aziz@example.org."
+    },
+    {
+      "id": "task_37",
+      "title": "Onboarding session 37",
+      "start": "2025-05-02T13:00:00",
+      "attendees": [
+        "luis.ortega@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Onboarding session 37\" starting at 2025-05-02T13:00:00 and invite luis.ortega@example.org."
+    },
+    {
+      "id": "task_38",
+      "title": "Data audit 38",
+      "start": "2025-04-03T14:30:00",
+      "attendees": [
+        "goran.petrov@example.org",
+        "oskar.lind@example.org",
+        "ines.moreau@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Data audit 38\" starting at 2025-04-03T14:30:00 and invite goran.petrov@example.org, oskar.lind@example.org, ines.moreau@example.org."
+    },
+    {
+      "id": "task_39",
+      "title": "Sprint planning 39",
+      "start": "2025-05-09T11:00:00",
+      "attendees": [
+        "chen.wei@example.org",
+        "mina.park@example.org",
+        "ines.moreau@example.org",
+        "farah.siddiqui@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Sprint planning 39\" starting at 2025-05-09T11:00:00 and invite chen.wei@example.org, mina.park@example.org, ines.moreau@example.org, farah.siddiqui@example.org."
+    },
+    {
+      "id": "task_40",
+      "title": "Sprint planning 40",
+      "start": "2025-05-08T17:30:00",
+      "attendees": [
+        "ines.moreau@example.org",
+        "dalia.haddad@example.org",
+        "chen.wei@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Sprint planning 40\" starting at 2025-05-08T17:30:00 and invite ines.moreau@example.org, dalia.haddad@example.org, chen.wei@example.org."
+    },
+    {
+      "id": "task_41",
+      "title": "Vendor call 41",
+      "start": "2025-05-07T09:00:00",
+      "attendees": [
+        "hana.sato@example.org",
+        "farah.siddiqui@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Vendor call 41\" starting at 2025-05-07T09:00:00 and invite hana.sato@example.org, farah.siddiqui@example.org."
+    },
+    {
+      "id": "task_42",
+      "title": "Budget review 42",
+      "start": "2025-04-17T17:00:00",
+      "attendees": [
+        "goran.petrov@example.org",
+        "dalia.haddad@example.org",
+        "mina.park@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Budget review 42\" starting at 2025-04-17T17:00:00 and invite goran.petrov@example.org, dalia.haddad@example.org, mina.park@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_43",
+      "title": "Pricing workshop 43",
+      "start": "2025-03-29T11:30:00",
+      "attendees": [
+        "mina.park@example.org",
+        "amara.okafor@example.org",
+        "emil.novak@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 43\" starting at 2025-03-29T11:30:00 and invite mina.park@example.org, amara.okafor@example.org, emil.novak@example.org."
+    },
+    {
+      "id": "task_44",
+      "title": "Vendor call 44",
+      "start": "2025-04-27T10:30:00",
+      "attendees": [
+        "hana.sato@example.org",
+        "emil.novak@example.org",
+        "kavya.rao@example.org",
+        "jonas.berg@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Vendor call 44\" starting at 2025-04-27T10:30:00 and invite hana.sato@example.org, emil.novak@example.org, kavya.rao@example.org, jonas.berg@example.org."
+    },
+    {
+      "id": "task_45",
+      "title": "Pricing workshop 45",
+      "start": "2025-03-24T10:00:00",
+      "attendees": [
+        "jonas.berg@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Pricing workshop 45\" starting at 2025-03-24T10:00:00 and invite jonas.berg@example.org."
+    },
+    {
+      "id": "task_46",
+      "title": "Contract walkthrough 46",
+      "start": "2025-05-01T17:30:00",
+      "attendees": [
+        "dalia.haddad@example.org",
+        "kavya.rao@example.org",
+        "ben.keller@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Contract walkthrough 46\" starting at 2025-05-01T17:30:00 and invite dalia.haddad@example.org, kavya.rao@example.org, ben.keller@example.org."
+    },
+    {
+      "id": "task_47",
+      "title": "Security review 47",
+      "start": "2025-05-12T10:00:00",
+      "attendees": [
+        "farah.siddiqui@example.org",
+        "amara.okafor@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Security review 47\" starting at 2025-05-12T10:00:00 and invite farah.siddiqui@example.org, amara.okafor@example.org."
+    },
+    {
+      "id": "task_48",
+      "title": "Onboarding session 48",
+      "start": "2025-04-11T17:00:00",
+      "attendees": [
+        "ines.moreau@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Onboarding session 48\" starting at 2025-04-11T17:00:00 and invite ines.moreau@example.org."
+    },
+    {
+      "id": "task_49",
+      "title": "Onboarding session 49",
+      "start": "2025-05-05T14:00:00",
+      "attendees": [
+        "emil.novak@example.org",
+        "jonas.berg@example.org",
+        "kavya.rao@example.org",
+        "oskar.lind@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Onboarding session 49\" starting at 2025-05-05T14:00:00 and invite emil.novak@example.org, jonas.berg@example.org, kavya.rao@example.org, oskar.lind@example.org."
+    },
+    {
+      "id": "task_50",
+      "title": "Security review 50",
+      "start": "2025-04-24T10:00:00",
+      "attendees": [
+        "kavya.rao@example.org",
+        "ines.moreau@example.org"
+      ],
+      "prompt": "Schedule a meeting titled \"Security review 50\" starting at 2025-04-24T10:00:00 and invite kavya.rao@example.org, ines.moreau@example.org."
+    }
+  ]
+}
