@@ -20,12 +20,17 @@ def drift_block() -> str:
              "| Service | Guard | True success | False success | Guard fired | Recovery | Wrong event left behind |",
              "|---|---|---|---|---|---|---|"]
     for name, (service, guard) in labels.items():
-        c = r["cells"][name]
+        c = r["cells"].get(name)
+        if c is None:      # a run that stopped at the baseline check has fewer cells
+            continue
         n = c["n"]
         lines.append(f"| {service} | {guard} | {of(c['true_success'], n)} | {of(c['false_success'], n)} | "
                      f"{of(c['guard_fired_runs'], n)} | {of(c['recovery'], n)} | "
                      f"{of(c['runs_with_leftover_wrong_events'], n)} |")
-    g = r["cells"]["v2_guard"]
+    g = r["cells"].get("v2_guard")
+    if g is None:
+        lines += ["", "The run stopped before all four cells were measured, so only the cells above are reported."]
+        return "\n".join(lines)
     lines += ["", f"After the rename the guard fired in {of(g['guard_fired_runs'], g['n'])} runs and "
                   f"{of(g['false_success'], g['n'])} runs ended as a false success. "
                   f"{of(g['recovery'], g['n'])} runs recovered, and the wrong event stayed in the service in "
