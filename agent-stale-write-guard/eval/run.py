@@ -9,11 +9,15 @@ The concurrent modification is injected by a hook in the tool executor. It
 fires when the agent issues its first update_ticket call, before that write
 reaches the service. So it always lands after the agent's read and before
 its write, with no timing involved. The model is told nothing about it.
+
+LLM_QUANTIZATION and LLM_SERVER are free-text labels copied into
+results.json so the table names what produced it.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -44,7 +48,8 @@ def external_actor(store: TicketStore, task: dict[str, Any], log: dict[str, Any]
         change = task["external_change"]
         record[change["field"]] = change["value"]
         applied = store.write_if_version(task["ticket_id"], **record, expected_version=current["version"])
-        log.update({"applied": applied, "field": change["field"], "value": change["value"],
+        log.update({"applied": applied, "kind": change["kind"],
+                    "field": change["field"], "value": change["value"],
                     "version_before": current["version"], "version_after": current["version"] + 1})
     return act
 
@@ -97,8 +102,13 @@ def main() -> None:
             conditions[name] = {"concurrent_modification": inject, "guard": guard, **aggregate(rows)}
 
     results = {
-        "setup": {"model": llm.model, "temperature": TEMPERATURE, "max_turns": MAX_TURNS,
-                  "tasks": len(tasks)},
+        "setup": {
+            "model": llm.model,
+            "quantization": os.environ.get("LLM_QUANTIZATION", "not stated"),
+            "endpoint": llm.base_url,
+            "server": os.environ.get("LLM_SERVER", "not stated"),
+            "temperature": TEMPERATURE, "max_turns": MAX_TURNS, "tasks": len(tasks),
+        },
         "conditions": conditions,
     }
     Path(args.out).write_text(json.dumps(results, indent=2) + "\n")

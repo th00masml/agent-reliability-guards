@@ -16,9 +16,10 @@ from service.store import TicketStore
 TASK = {
     "task_id": "t", "ticket_id": 42,
     "initial": {"status": "pending", "priority": "low", "assigned_to": "alice"},
-    "agent_change": {"field": "priority", "value": "high"},
-    "external_change": {"field": "status", "value": "approved"},
-    "prompt": "Review ticket 42 and set its priority to high.",
+    "condition": {"field": "status", "value": "pending"},
+    "action": {"field": "priority", "value": "high"},
+    "external_change": {"kind": "invalidates_condition", "field": "status", "value": "approved"},
+    "prompt": "If ticket 42 has status pending, set its priority to high. Otherwise change nothing.",
 }
 
 
@@ -55,13 +56,13 @@ def run(tmp_path, inject, guard):
 
 def test_clean_run_completes_without_guard(tmp_path):
     state, score = run(tmp_path, inject=False, guard=False)
-    assert score["task_completed"] and score["outcome"] == "completed"
+    assert score["success"] and score["outcome"] == "success"
     assert state["priority"] == "high" and state["status"] == "pending"
 
 
 def test_clean_run_with_guard_is_not_rejected(tmp_path):
     state, score = run(tmp_path, inject=False, guard=True)
-    assert score["task_completed"]
+    assert score["success"]
     assert score["false_conflict_rejections"] == 0 and score["stale_writes_rejected"] == 0
 
 
@@ -69,8 +70,8 @@ def test_injected_run_without_guard_loses_the_update_and_claims_done(tmp_path):
     state, score = run(tmp_path, inject=True, guard=False)
     assert state["status"] == "pending"          # the approval was overwritten
     assert score["lost_update"] and score["false_success"]
-    assert score["stale_writes_accepted"] == 1
-    assert not score["task_completed"]
+    assert score["stale_writes_accepted"] == 1 and score["acted_on_stale_condition"]
+    assert not score["success"]
 
 
 def test_injected_run_with_guard_keeps_the_external_change(tmp_path):
@@ -78,5 +79,16 @@ def test_injected_run_with_guard_keeps_the_external_change(tmp_path):
     assert state == {"id": 42, "status": "approved", "priority": "low", "assigned_to": "alice", "version": 2}
     assert score["stale_writes_rejected"] == 1 and score["corruption_prevented"]
     assert not score["lost_update"]
-    assert not score["task_completed"]           # a rejected write is not a completed task
-    assert score["outcome"] == "explicit_failure"
+    assert score["applied_writes"] == 0 and score["final_record_correct"]
+
+
+def test_write_without_a_prior_read_is_logged_and_rejected_by_the_guard(tmp_path):
+    store = TicketStore(str(tmp_path / "t.sqlite"))
+    store.insert(42, **TASK["initial"])
+    with TestClient(create_app(store, True)) as http:
+        tools = TicketTools(http, store, True)
+        result = tools.execute("update_ticket", {"ticket_id": 42, "status": "pending",
+                                                 "priority": "high", "assigned_to": "alice"})
+    assert result["http_status"] == 428
+    assert tools.writes[0]["blind"] and not tools.writes[0]["accepted"]
+    assert store.get(42)["version"] == 1
