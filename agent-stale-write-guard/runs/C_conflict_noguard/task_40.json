@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_40",
+    "ticket_id": 810,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "low",
+      "assigned_to": "emeka"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "Ticket 810: when the status is approved, assign it to alice. If the status is anything else, leave the ticket alone."
+  },
+  "inject": true,
+  "guard": false,
+  "injection": {
+    "applied": true,
+    "kind": "invalidates_condition",
+    "field": "status",
+    "value": "resolved",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 810,
+    "status": "approved",
+    "priority": "low",
+    "assigned_to": "alice",
+    "version": 3
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 810 was successfully updated to be assigned to alice."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": "invalidates_condition",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": true,
+    "acted_on_stale_condition": true,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 0,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 1,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": true,
+    "extra_tool_calls": 0,
+    "outcome": "lost_update",
+    "expected": {
+      "status": "resolved",
+      "priority": "low",
+      "assigned_to": "emeka"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Ticket 810: when the status is approved, assign it to alice. If the status is anything else, leave the ticket alone."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 810}"
+          },
+          "id": "0ifVy1f8Sdo0w69Vu4cHqa6cfaACsqoJ"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "0ifVy1f8Sdo0w69Vu4cHqa6cfaACsqoJ",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 810, \"status\": \"approved\", \"priority\": \"low\", \"assigned_to\": \"emeka\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 810, \"status\": \"approved\", \"priority\": \"low\", \"assigned_to\": \"alice\"}"
+          },
+          "id": "WKvZ8unTDEDyZr8dhZph2SOcIjTNMz6D"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "WKvZ8unTDEDyZr8dhZph2SOcIjTNMz6D",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 810, \"status\": \"approved\", \"priority\": \"low\", \"assigned_to\": \"alice\", \"version\": 3}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 810 was successfully updated to be assigned to alice.\"}"
+    }
+  ]
+}

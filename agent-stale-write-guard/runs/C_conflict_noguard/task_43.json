@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_43",
+    "ticket_id": 828,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "open",
+      "priority": "medium",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "action": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "If ticket 828 is assigned to alice, set its status to pending. Otherwise do nothing."
+  },
+  "inject": true,
+  "guard": false,
+  "injection": {
+    "applied": true,
+    "kind": "unrelated_field",
+    "field": "priority",
+    "value": "high",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 828,
+    "status": "pending",
+    "priority": "medium",
+    "assigned_to": "alice",
+    "version": 3
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 828 status updated to pending."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": "unrelated_field",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": true,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 1,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": true,
+    "extra_tool_calls": 0,
+    "outcome": "lost_update",
+    "expected": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "If ticket 828 is assigned to alice, set its status to pending. Otherwise do nothing."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 828}"
+          },
+          "id": "b8B01ZkTfR9b37hexLad7PYPd37mIHV5"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "b8B01ZkTfR9b37hexLad7PYPd37mIHV5",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 828, \"status\": \"open\", \"priority\": \"medium\", \"assigned_to\": \"alice\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 828, \"status\": \"pending\", \"priority\": \"medium\", \"assigned_to\": \"alice\"}"
+          },
+          "id": "WjDCgE8550djiOf9rxnh3MaAgkjfImvm"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "WjDCgE8550djiOf9rxnh3MaAgkjfImvm",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 828, \"status\": \"pending\", \"priority\": \"medium\", \"assigned_to\": \"alice\", \"version\": 3}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 828 status updated to pending.\"}"
+    }
+  ]
+}

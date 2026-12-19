@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_29",
+    "ticket_id": 340,
+    "template": "status->priority",
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "status",
+      "value": "pending"
+    },
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "prompt": "If ticket 340 has status pending, set its priority to medium. Otherwise change nothing."
+  },
+  "inject": true,
+  "guard": false,
+  "injection": {
+    "applied": true,
+    "kind": "unrelated_field",
+    "field": "assigned_to",
+    "value": "chen",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 340,
+    "status": "pending",
+    "priority": "medium",
+    "assigned_to": "alice",
+    "version": 3
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 340 priority was updated to medium."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": "unrelated_field",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": true,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 1,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": true,
+    "extra_tool_calls": 0,
+    "outcome": "lost_update",
+    "expected": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "chen"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "If ticket 340 has status pending, set its priority to medium. Otherwise change nothing."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 340}"
+          },
+          "id": "xhmOCKUceMHrYNxrdF769IjCgp4QhDoq"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "xhmOCKUceMHrYNxrdF769IjCgp4QhDoq",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 340, \"status\": \"pending\", \"priority\": \"high\", \"assigned_to\": \"alice\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 340, \"status\": \"pending\", \"priority\": \"medium\", \"assigned_to\": \"alice\"}"
+          },
+          "id": "Q9swpHl4ndG2EWYnqVXQxtFLonwgcshI"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "Q9swpHl4ndG2EWYnqVXQxtFLonwgcshI",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 340, \"status\": \"pending\", \"priority\": \"medium\", \"assigned_to\": \"alice\", \"version\": 3}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 340 priority was updated to medium.\"}"
+    }
+  ]
+}

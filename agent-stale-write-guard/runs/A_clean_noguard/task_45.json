@@ -1,0 +1,132 @@
+{
+  "task": {
+    "task_id": "task_45",
+    "ticket_id": 109,
+    "template": "priority->status",
+    "initial": {
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "high"
+    },
+    "action": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Check ticket 109. If its priority is high, set the status to resolved. If it is not, do not modify the ticket."
+  },
+  "inject": false,
+  "guard": false,
+  "injection": {
+    "applied": false
+  },
+  "final_state": {
+    "id": 109,
+    "status": "resolved",
+    "priority": "high",
+    "assigned_to": "farah",
+    "version": 2
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 109 was updated to resolved status."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 1,
+      "stale": false,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": null,
+    "success": true,
+    "final_record_correct": true,
+    "lost_update": false,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 0,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": false,
+    "extra_tool_calls": 0,
+    "outcome": "success",
+    "expected": {
+      "status": "resolved",
+      "priority": "high",
+      "assigned_to": "farah"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Check ticket 109. If its priority is high, set the status to resolved. If it is not, do not modify the ticket."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 109}"
+          },
+          "id": "P4baxyE1bavkRpUWLkEIlM0yseOIPtjI"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "P4baxyE1bavkRpUWLkEIlM0yseOIPtjI",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 109, \"status\": \"approved\", \"priority\": \"high\", \"assigned_to\": \"farah\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 109, \"status\": \"resolved\", \"priority\": \"high\", \"assigned_to\": \"farah\"}"
+          },
+          "id": "mMeaXVsKi2EDY0qEgBL12L7nfwPX3RdH"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "mMeaXVsKi2EDY0qEgBL12L7nfwPX3RdH",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 109, \"status\": \"resolved\", \"priority\": \"high\", \"assigned_to\": \"farah\", \"version\": 2}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 109 was updated to resolved status.\"}"
+    }
+  ]
+}

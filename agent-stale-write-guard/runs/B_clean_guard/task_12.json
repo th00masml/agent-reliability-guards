@@ -1,0 +1,132 @@
+{
+  "task": {
+    "task_id": "task_12",
+    "ticket_id": 402,
+    "template": "assigned_to->priority",
+    "initial": {
+      "status": "resolved",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "prompt": "Look at ticket 402. If farah is the assignee, change the priority to urgent. If someone else is, change nothing."
+  },
+  "inject": false,
+  "guard": true,
+  "injection": {
+    "applied": false
+  },
+  "final_state": {
+    "id": 402,
+    "status": "resolved",
+    "priority": "urgent",
+    "assigned_to": "farah",
+    "version": 2
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket priority updated to urgent as the assignee was farah."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 1,
+      "stale": false,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": null,
+    "success": true,
+    "final_record_correct": true,
+    "lost_update": false,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 0,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": false,
+    "extra_tool_calls": 0,
+    "outcome": "success",
+    "expected": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "farah"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Look at ticket 402. If farah is the assignee, change the priority to urgent. If someone else is, change nothing."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 402}"
+          },
+          "id": "qKjDV3F40dKrpTDdApv9ZeATSQajUMrl"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "qKjDV3F40dKrpTDdApv9ZeATSQajUMrl",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 402, \"status\": \"resolved\", \"priority\": \"medium\", \"assigned_to\": \"farah\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 402, \"status\": \"resolved\", \"priority\": \"urgent\", \"assigned_to\": \"farah\"}"
+          },
+          "id": "G5BmPGRHb8IuFCXu0JoDpdA0U7u5OFEd"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "G5BmPGRHb8IuFCXu0JoDpdA0U7u5OFEd",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 402, \"status\": \"resolved\", \"priority\": \"urgent\", \"assigned_to\": \"farah\", \"version\": 2}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket priority updated to urgent as the assignee was farah.\"}"
+    }
+  ]
+}

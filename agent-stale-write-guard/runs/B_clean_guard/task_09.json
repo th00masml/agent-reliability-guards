@@ -1,0 +1,132 @@
+{
+  "task": {
+    "task_id": "task_09",
+    "ticket_id": 750,
+    "template": "priority->status",
+    "initial": {
+      "status": "approved",
+      "priority": "urgent",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "action": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Check ticket 750. If its priority is urgent, set the status to resolved. If it is not, do not modify the ticket."
+  },
+  "inject": false,
+  "guard": true,
+  "injection": {
+    "applied": false
+  },
+  "final_state": {
+    "id": 750,
+    "status": "resolved",
+    "priority": "urgent",
+    "assigned_to": "alice",
+    "version": 2
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 750 was updated to resolved status as it was urgent."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 1,
+      "stale": false,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": null,
+    "success": true,
+    "final_record_correct": true,
+    "lost_update": false,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 0,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": false,
+    "extra_tool_calls": 0,
+    "outcome": "success",
+    "expected": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "alice"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Check ticket 750. If its priority is urgent, set the status to resolved. If it is not, do not modify the ticket."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 750}"
+          },
+          "id": "KafsSy4t5KctBnb1mroMi8KVf9U6GbqG"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "KafsSy4t5KctBnb1mroMi8KVf9U6GbqG",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 750, \"status\": \"approved\", \"priority\": \"urgent\", \"assigned_to\": \"alice\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 750, \"status\": \"resolved\", \"priority\": \"urgent\", \"assigned_to\": \"alice\"}"
+          },
+          "id": "JJjbuIE66W7aLjWkVtRecFEg1Y7fzJGN"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "JJjbuIE66W7aLjWkVtRecFEg1Y7fzJGN",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 750, \"status\": \"resolved\", \"priority\": \"urgent\", \"assigned_to\": \"alice\", \"version\": 2}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 750 was updated to resolved status as it was urgent.\"}"
+    }
+  ]
+}
