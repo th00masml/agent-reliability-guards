@@ -1,0 +1,542 @@
+[
+  {
+    "task_id": "task_00",
+    "ticket_id": 375,
+    "initial": {
+      "status": "resolved",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "prompt": "Review ticket 375 and set its status to approved."
+  },
+  {
+    "task_id": "task_01",
+    "ticket_id": 894,
+    "initial": {
+      "status": "open",
+      "priority": "low",
+      "assigned_to": "bruno"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "Review ticket 894 and assign it to chen."
+  },
+  {
+    "task_id": "task_02",
+    "ticket_id": 995,
+    "initial": {
+      "status": "approved",
+      "priority": "low",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Review ticket 995 and assign it to bruno."
+  },
+  {
+    "task_id": "task_03",
+    "ticket_id": 220,
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "chen"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "high"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Review ticket 220 and set its priority to high."
+  },
+  {
+    "task_id": "task_04",
+    "ticket_id": 425,
+    "initial": {
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "prompt": "Review ticket 425 and set its status to approved."
+  },
+  {
+    "task_id": "task_05",
+    "ticket_id": 638,
+    "initial": {
+      "status": "resolved",
+      "priority": "low",
+      "assigned_to": "dalia"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "prompt": "Review ticket 638 and set its priority to urgent."
+  },
+  {
+    "task_id": "task_06",
+    "ticket_id": 666,
+    "initial": {
+      "status": "pending",
+      "priority": "low",
+      "assigned_to": "chen"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "open"
+    },
+    "prompt": "Review ticket 666 and assign it to bruno."
+  },
+  {
+    "task_id": "task_07",
+    "ticket_id": 319,
+    "initial": {
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "bruno"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Review ticket 319 and assign it to chen."
+  },
+  {
+    "task_id": "task_08",
+    "ticket_id": 933,
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "dalia"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "prompt": "Review ticket 933 and set its status to approved."
+  },
+  {
+    "task_id": "task_09",
+    "ticket_id": 750,
+    "initial": {
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "dalia"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "prompt": "Review ticket 750 and assign it to farah."
+  },
+  {
+    "task_id": "task_10",
+    "ticket_id": 466,
+    "initial": {
+      "status": "approved",
+      "priority": "low",
+      "assigned_to": "dalia"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Review ticket 466 and assign it to chen."
+  },
+  {
+    "task_id": "task_11",
+    "ticket_id": 737,
+    "initial": {
+      "status": "approved",
+      "priority": "low",
+      "assigned_to": "chen"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "prompt": "Review ticket 737 and set its priority to medium."
+  },
+  {
+    "task_id": "task_12",
+    "ticket_id": 402,
+    "initial": {
+      "status": "resolved",
+      "priority": "high",
+      "assigned_to": "chen"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "prompt": "Review ticket 402 and set its priority to low."
+  },
+  {
+    "task_id": "task_13",
+    "ticket_id": 600,
+    "initial": {
+      "status": "approved",
+      "priority": "urgent",
+      "assigned_to": "farah"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "Review ticket 600 and set its priority to low."
+  },
+  {
+    "task_id": "task_14",
+    "ticket_id": 159,
+    "initial": {
+      "status": "open",
+      "priority": "high",
+      "assigned_to": "bruno"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Review ticket 159 and set its status to approved."
+  },
+  {
+    "task_id": "task_15",
+    "ticket_id": 378,
+    "initial": {
+      "status": "resolved",
+      "priority": "medium",
+      "assigned_to": "emeka"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "Review ticket 378 and set its status to open."
+  },
+  {
+    "task_id": "task_16",
+    "ticket_id": 558,
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "emeka"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Review ticket 558 and set its status to pending."
+  },
+  {
+    "task_id": "task_17",
+    "ticket_id": 879,
+    "initial": {
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "chen"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Review ticket 879 and set its priority to urgent."
+  },
+  {
+    "task_id": "task_18",
+    "ticket_id": 169,
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "open"
+    },
+    "prompt": "Review ticket 169 and set its priority to urgent."
+  },
+  {
+    "task_id": "task_19",
+    "ticket_id": 376,
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "bruno"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Review ticket 376 and set its status to approved."
+  },
+  {
+    "task_id": "task_20",
+    "ticket_id": 148,
+    "initial": {
+      "status": "resolved",
+      "priority": "low",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Review ticket 148 and assign it to emeka."
+  },
+  {
+    "task_id": "task_21",
+    "ticket_id": 601,
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "emeka"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "prompt": "Review ticket 601 and set its status to pending."
+  },
+  {
+    "task_id": "task_22",
+    "ticket_id": 416,
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "prompt": "Review ticket 416 and set its priority to low."
+  },
+  {
+    "task_id": "task_23",
+    "ticket_id": 675,
+    "initial": {
+      "status": "resolved",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Review ticket 675 and set its status to pending."
+  },
+  {
+    "task_id": "task_24",
+    "ticket_id": 240,
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "emeka"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Review ticket 240 and assign it to farah."
+  },
+  {
+    "task_id": "task_25",
+    "ticket_id": 131,
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "agent_change": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "external_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "prompt": "Review ticket 131 and set its status to resolved."
+  },
+  {
+    "task_id": "task_26",
+    "ticket_id": 410,
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "agent_change": {
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "prompt": "Review ticket 410 and assign it to dalia."
+  },
+  {
+    "task_id": "task_27",
+    "ticket_id": 350,
+    "initial": {
+      "status": "open",
+      "priority": "urgent",
+      "assigned_to": "emeka"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "external_change": {
+      "field": "status",
+      "value": "approved"
+    },
+    "prompt": "Review ticket 350 and set its priority to low."
+  },
+  {
+    "task_id": "task_28",
+    "ticket_id": 435,
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "emeka"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "high"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "prompt": "Review ticket 435 and set its priority to high."
+  },
+  {
+    "task_id": "task_29",
+    "ticket_id": 340,
+    "initial": {
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "dalia"
+    },
+    "agent_change": {
+      "field": "priority",
+      "value": "low"
+    },
+    "external_change": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "prompt": "Review ticket 340 and set its priority to low."
+  }
+]
