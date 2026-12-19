@@ -2,7 +2,33 @@
 
 # tool-drift-guard
 
-A small reproduction of one agent failure and one fix for it.
+A small reproduction of one agent failure and a guard that detects it.
+
+The guard turns a silent failure into a reported one. It does not repair the call and it does not remove the wrong event the call left behind. Read every result below with that in mind.
+
+![](assets/divider.svg)
+
+## The claim
+
+> Task-level postconditions can detect silent failures caused by tool-interface drift without requiring knowledge of the changed API schema.
+
+A postcondition here is a statement about the stored resource, written from the arguments of the tool call: the event has this title, this start and these people. The guard never sees the new schema. The claim is tested against four silent changes to the same service, and it can fail: a change that leaves everything the caller stated intact is expected to pass unnoticed.
+
+## Predictions
+
+Written and committed before the three new versions were run. The rename had already been measured, so its row is a record and not a forecast. Each version is the old API plus one change, and every one of them still answers the old call with a success status.
+
+| Version | Silent change | Does the guard fire? | Why |
+| --- | --- | --- | --- |
+| `v1` | none | no, in no run | The stored event is what the call asked for. Any firing here is a false alarm. |
+| `v2` | `attendees` is renamed to `invitees` | yes, in every run | The people in the call are missing from the stored record. |
+| `v3` | `attendees` changes type, from addresses to objects with an `email` key | yes, in every run | The service skips the plain addresses, so the people are missing again. The people check should catch it the same way. |
+| `v4` | a new optional `notify` flag, off by default, where the old API always sent invitations | no, in no run | Title, start and people are stored exactly as sent. Nothing the caller stated has changed, so no postcondition written from the arguments can see it. Expected: false success with and without the guard. |
+| `v5` | a `start` without an offset is read as UTC and stored in the calendar's zone | yes, in every run | The stored start differs from the start that was sent. This only works because the read-back shows the shifted time. A service that echoed the input and shifted it internally would pass unnoticed. |
+
+No prediction is made about recovery. Whether the model can repair a call from a diff is a property of the model, and the guard does not help with it.
+
+The results section says which of these held.
 
 ![](assets/divider.svg)
 
@@ -18,7 +44,7 @@ Nothing in the exchange is an error, so nothing gets noticed.
 
 ![](assets/divider.svg)
 
-## The fix
+## The guard: detection, not repair
 
 A read-after-write guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call, the guard reads the resource back and compares.
 
