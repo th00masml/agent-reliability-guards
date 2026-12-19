@@ -139,6 +139,57 @@ def results_block(results: dict[str, Any], chart: str | None) -> str:
     return "\n".join(lines)
 
 
+def summary_block(results: dict[str, Any]) -> str:
+    """The short version for the top of the README: what the runs show and what the guard cannot do."""
+    cells = results["cells"]
+    changed = [v for v in versions_in(cells)
+               if v != "v1" and f"{v}_noguard" in cells and f"{v}_guard" in cells]
+    if not changed:
+        return "The run stopped before the changed API versions were measured. See the results below."
+    short = {"v2": "the renamed field", "v3": "the changed type", "v4": "the changed default",
+             "v5": "the changed meaning of the start time"}
+    names = lambda vs: ", ".join(f"{short[v]} (`{v}`)" for v in vs)
+    n = cells[f"{changed[0]}_noguard"]["n"]
+    silent = [v for v in changed if cells[f"{v}_noguard"]["false_success"] == cells[f"{v}_noguard"]["n"]]
+    caught = [v for v in changed if cells[f"{v}_guard"]["guard_fired_runs"] == cells[f"{v}_guard"]["n"]]
+    missed = [v for v in changed if cells[f"{v}_guard"]["guard_fired_runs"] == 0]
+    total = sum(cells[f"{v}_guard"]["n"] for v in changed)
+    recovered = sum(cells[f"{v}_guard"]["recovery"] for v in changed)
+    leftover = sum(cells[f"{v}_guard"]["runs_with_leftover_wrong_events"] for v in changed)
+    model = results["meta"]["model"]
+    lines = [f"**Results.** Model `{model}`, temperature {results['meta']['temperature']}, {n} tasks per cell, "
+             f"{len(changed)} silent API changes, each run with the guard off and on.", ""]
+    if silent:
+        lines.append(f"- Guard off: the agent reported done with a wrong calendar in every run, for "
+                     f"{names(silent)}.")
+    for v in changed:
+        if v not in silent:
+            c = cells[f"{v}_noguard"]
+            lines.append(f"- Guard off: on `{v}` the agent reported done with a wrong calendar in "
+                         f"{runs(c['false_success'], c['n'])}.")
+    if caught:
+        clean = all(cells[f"{v}_guard"]["false_success"] == 0 for v in caught)
+        lines.append(f"- Guard on: the guard fired in every run for {names(caught)}"
+                     + (", and no run there ended as done with a wrong calendar." if clean else "."))
+    for v in changed:
+        if v not in caught and v not in missed:
+            c = cells[f"{v}_guard"]
+            lines.append(f"- Guard on: on `{v}` the guard fired in {runs(c['guard_fired_runs'], c['n'])}.")
+    base = cells.get("v1_guard")
+    if base is not None:
+        lines.append(f"- On the unchanged API the guard raised a false alarm in {runs(base['runs_with_false_alarm'], base['n'])}.")
+    lines += ["", "**What the guard cannot do.**", ""]
+    if missed:
+        lines.append(f"- It missed {names(missed)} in every run. There the stored event is exactly what the call "
+                     f"asked for, so a check written from the call has nothing to compare.")
+    lines.append(f"- It does not repair. Of the {total} guarded runs on a changed API, {recovered} went on to a "
+                 f"correct state, and {leftover} left the wrong event in the service.")
+    if base is not None and base["runs_with_duplicate_events"]:
+        lines.append(f"- It checks one call at a time. On the unchanged API the model created the same event twice "
+                     f"in {runs(base['runs_with_duplicate_events'], base['n'])} and the guard stayed silent.")
+    return "\n".join(lines)
+
+
 def setup_block(results: dict[str, Any]) -> str:
     m = results["meta"]
     lines = [
@@ -220,6 +271,7 @@ def main(argv: list[str] | None = None) -> None:
     text = readme.read_text()
     text = replace_block(text, "results", results_block(results, CHART if has_chart else None))
     text = replace_block(text, "setup", setup_block(results))
+    text = replace_block(text, "summary", summary_block(results))
     readme.write_text(text)
     print(f"updated {readme}" + (f" and {CHART}" if has_chart else ""))
 
