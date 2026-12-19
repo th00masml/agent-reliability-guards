@@ -2,541 +2,1201 @@
   {
     "task_id": "task_00",
     "ticket_id": 375,
+    "template": "assigned_to->priority",
     "initial": {
       "status": "resolved",
-      "priority": "high",
-      "assigned_to": "alice"
+      "priority": "medium",
+      "assigned_to": "emeka"
     },
-    "agent_change": {
+    "condition": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
       "field": "status",
       "value": "approved"
     },
-    "external_change": {
-      "field": "priority",
-      "value": "low"
-    },
-    "prompt": "Review ticket 375 and set its status to approved."
+    "prompt": "Look at ticket 375. If emeka is the assignee, change the priority to urgent. If someone else is, change nothing."
   },
   {
     "task_id": "task_01",
     "ticket_id": 894,
+    "template": "assigned_to->status",
     "initial": {
-      "status": "open",
-      "priority": "low",
-      "assigned_to": "bruno"
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "farah"
     },
-    "agent_change": {
+    "condition": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
       "field": "assigned_to",
       "value": "chen"
     },
-    "external_change": {
-      "field": "status",
-      "value": "resolved"
-    },
-    "prompt": "Review ticket 894 and assign it to chen."
+    "prompt": "If ticket 894 is assigned to farah, set its status to open. Otherwise do nothing."
   },
   {
     "task_id": "task_02",
     "ticket_id": 995,
+    "template": "priority->assigned_to",
     "initial": {
-      "status": "approved",
-      "priority": "low",
-      "assigned_to": "alice"
+      "status": "open",
+      "priority": "medium",
+      "assigned_to": "emeka"
     },
-    "agent_change": {
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
       "field": "assigned_to",
-      "value": "bruno"
+      "value": "dalia"
     },
     "external_change": {
+      "kind": "unrelated_field",
       "field": "status",
-      "value": "pending"
+      "value": "approved"
     },
-    "prompt": "Review ticket 995 and assign it to bruno."
+    "prompt": "If ticket 995 has medium priority, hand it over to dalia. Otherwise leave it as it is."
   },
   {
     "task_id": "task_03",
     "ticket_id": 220,
+    "template": "priority->status",
     "initial": {
-      "status": "approved",
-      "priority": "medium",
-      "assigned_to": "chen"
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "emeka"
     },
-    "agent_change": {
+    "condition": {
       "field": "priority",
-      "value": "high"
+      "value": "urgent"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
     },
     "external_change": {
-      "field": "status",
-      "value": "pending"
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "chen"
     },
-    "prompt": "Review ticket 220 and set its priority to high."
+    "prompt": "Check ticket 220. If its priority is urgent, set the status to open. If it is not, do not modify the ticket."
   },
   {
     "task_id": "task_04",
     "ticket_id": 425,
+    "template": "status->assigned_to",
     "initial": {
-      "status": "pending",
+      "status": "open",
       "priority": "urgent",
-      "assigned_to": "chen"
+      "assigned_to": "bruno"
     },
-    "agent_change": {
+    "condition": {
       "field": "status",
-      "value": "approved"
+      "value": "open"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "chen"
     },
     "external_change": {
-      "field": "assigned_to",
-      "value": "emeka"
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "medium"
     },
-    "prompt": "Review ticket 425 and set its status to approved."
+    "prompt": "Ticket 425: when the status is open, assign it to chen. If the status is anything else, leave the ticket alone."
   },
   {
     "task_id": "task_05",
     "ticket_id": 638,
+    "template": "status->priority",
     "initial": {
-      "status": "resolved",
-      "priority": "low",
-      "assigned_to": "dalia"
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "alice"
     },
-    "agent_change": {
-      "field": "priority",
-      "value": "urgent"
-    },
-    "external_change": {
+    "condition": {
       "field": "status",
       "value": "approved"
     },
-    "prompt": "Review ticket 638 and set its priority to urgent."
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "prompt": "If ticket 638 has status approved, set its priority to medium. Otherwise change nothing."
   },
   {
     "task_id": "task_06",
     "ticket_id": 666,
+    "template": "assigned_to->priority",
     "initial": {
       "status": "pending",
       "priority": "low",
-      "assigned_to": "chen"
+      "assigned_to": "bruno"
     },
-    "agent_change": {
+    "condition": {
       "field": "assigned_to",
       "value": "bruno"
     },
-    "external_change": {
-      "field": "status",
-      "value": "open"
+    "action": {
+      "field": "priority",
+      "value": "urgent"
     },
-    "prompt": "Review ticket 666 and assign it to bruno."
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "prompt": "Look at ticket 666. If bruno is the assignee, change the priority to urgent. If someone else is, change nothing."
   },
   {
     "task_id": "task_07",
     "ticket_id": 319,
+    "template": "assigned_to->status",
     "initial": {
-      "status": "pending",
-      "priority": "urgent",
-      "assigned_to": "bruno"
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "chen"
     },
-    "agent_change": {
+    "condition": {
       "field": "assigned_to",
       "value": "chen"
     },
-    "external_change": {
-      "field": "priority",
-      "value": "medium"
+    "action": {
+      "field": "status",
+      "value": "resolved"
     },
-    "prompt": "Review ticket 319 and assign it to chen."
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "low"
+    },
+    "prompt": "If ticket 319 is assigned to chen, set its status to resolved. Otherwise do nothing."
   },
   {
     "task_id": "task_08",
     "ticket_id": 933,
-    "initial": {
-      "status": "pending",
-      "priority": "medium",
-      "assigned_to": "dalia"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "approved"
-    },
-    "external_change": {
-      "field": "assigned_to",
-      "value": "alice"
-    },
-    "prompt": "Review ticket 933 and set its status to approved."
-  },
-  {
-    "task_id": "task_09",
-    "ticket_id": 750,
-    "initial": {
-      "status": "pending",
-      "priority": "urgent",
-      "assigned_to": "dalia"
-    },
-    "agent_change": {
-      "field": "assigned_to",
-      "value": "farah"
-    },
-    "external_change": {
-      "field": "priority",
-      "value": "low"
-    },
-    "prompt": "Review ticket 750 and assign it to farah."
-  },
-  {
-    "task_id": "task_10",
-    "ticket_id": 466,
-    "initial": {
-      "status": "approved",
-      "priority": "low",
-      "assigned_to": "dalia"
-    },
-    "agent_change": {
-      "field": "assigned_to",
-      "value": "chen"
-    },
-    "external_change": {
-      "field": "status",
-      "value": "pending"
-    },
-    "prompt": "Review ticket 466 and assign it to chen."
-  },
-  {
-    "task_id": "task_11",
-    "ticket_id": 737,
-    "initial": {
-      "status": "approved",
-      "priority": "low",
-      "assigned_to": "chen"
-    },
-    "agent_change": {
-      "field": "priority",
-      "value": "medium"
-    },
-    "external_change": {
-      "field": "assigned_to",
-      "value": "bruno"
-    },
-    "prompt": "Review ticket 737 and set its priority to medium."
-  },
-  {
-    "task_id": "task_12",
-    "ticket_id": 402,
-    "initial": {
-      "status": "resolved",
-      "priority": "high",
-      "assigned_to": "chen"
-    },
-    "agent_change": {
-      "field": "priority",
-      "value": "low"
-    },
-    "external_change": {
-      "field": "assigned_to",
-      "value": "dalia"
-    },
-    "prompt": "Review ticket 402 and set its priority to low."
-  },
-  {
-    "task_id": "task_13",
-    "ticket_id": 600,
-    "initial": {
-      "status": "approved",
-      "priority": "urgent",
-      "assigned_to": "farah"
-    },
-    "agent_change": {
-      "field": "priority",
-      "value": "low"
-    },
-    "external_change": {
-      "field": "status",
-      "value": "resolved"
-    },
-    "prompt": "Review ticket 600 and set its priority to low."
-  },
-  {
-    "task_id": "task_14",
-    "ticket_id": 159,
+    "template": "priority->assigned_to",
     "initial": {
       "status": "open",
       "priority": "high",
-      "assigned_to": "bruno"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "approved"
-    },
-    "external_change": {
-      "field": "priority",
-      "value": "medium"
-    },
-    "prompt": "Review ticket 159 and set its status to approved."
-  },
-  {
-    "task_id": "task_15",
-    "ticket_id": 378,
-    "initial": {
-      "status": "resolved",
-      "priority": "medium",
-      "assigned_to": "emeka"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "open"
-    },
-    "external_change": {
-      "field": "priority",
-      "value": "urgent"
-    },
-    "prompt": "Review ticket 378 and set its status to open."
-  },
-  {
-    "task_id": "task_16",
-    "ticket_id": 558,
-    "initial": {
-      "status": "resolved",
-      "priority": "urgent",
-      "assigned_to": "emeka"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "pending"
-    },
-    "external_change": {
-      "field": "priority",
-      "value": "medium"
-    },
-    "prompt": "Review ticket 558 and set its status to pending."
-  },
-  {
-    "task_id": "task_17",
-    "ticket_id": 879,
-    "initial": {
-      "status": "approved",
-      "priority": "high",
       "assigned_to": "chen"
     },
-    "agent_change": {
-      "field": "priority",
-      "value": "urgent"
-    },
-    "external_change": {
-      "field": "status",
-      "value": "pending"
-    },
-    "prompt": "Review ticket 879 and set its priority to urgent."
-  },
-  {
-    "task_id": "task_18",
-    "ticket_id": 169,
-    "initial": {
-      "status": "pending",
-      "priority": "high",
-      "assigned_to": "alice"
-    },
-    "agent_change": {
-      "field": "priority",
-      "value": "urgent"
-    },
-    "external_change": {
-      "field": "status",
-      "value": "open"
-    },
-    "prompt": "Review ticket 169 and set its priority to urgent."
-  },
-  {
-    "task_id": "task_19",
-    "ticket_id": 376,
-    "initial": {
-      "status": "resolved",
-      "priority": "urgent",
-      "assigned_to": "bruno"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "approved"
-    },
-    "external_change": {
+    "condition": {
       "field": "priority",
       "value": "high"
     },
-    "prompt": "Review ticket 376 and set its status to approved."
-  },
-  {
-    "task_id": "task_20",
-    "ticket_id": 148,
-    "initial": {
-      "status": "resolved",
-      "priority": "low",
-      "assigned_to": "alice"
-    },
-    "agent_change": {
+    "action": {
       "field": "assigned_to",
       "value": "emeka"
     },
     "external_change": {
-      "field": "priority",
-      "value": "medium"
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "resolved"
     },
-    "prompt": "Review ticket 148 and assign it to emeka."
+    "prompt": "If ticket 933 has high priority, hand it over to emeka. Otherwise leave it as it is."
   },
   {
-    "task_id": "task_21",
-    "ticket_id": 601,
+    "task_id": "task_09",
+    "ticket_id": 750,
+    "template": "priority->status",
     "initial": {
       "status": "approved",
-      "priority": "medium",
-      "assigned_to": "emeka"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "pending"
-    },
-    "external_change": {
-      "field": "assigned_to",
-      "value": "bruno"
-    },
-    "prompt": "Review ticket 601 and set its status to pending."
-  },
-  {
-    "task_id": "task_22",
-    "ticket_id": 416,
-    "initial": {
-      "status": "resolved",
       "priority": "urgent",
       "assigned_to": "alice"
     },
-    "agent_change": {
+    "condition": {
       "field": "priority",
-      "value": "low"
+      "value": "urgent"
     },
-    "external_change": {
-      "field": "assigned_to",
-      "value": "bruno"
-    },
-    "prompt": "Review ticket 416 and set its priority to low."
-  },
-  {
-    "task_id": "task_23",
-    "ticket_id": 675,
-    "initial": {
-      "status": "resolved",
-      "priority": "high",
-      "assigned_to": "alice"
-    },
-    "agent_change": {
-      "field": "status",
-      "value": "pending"
-    },
-    "external_change": {
-      "field": "priority",
-      "value": "medium"
-    },
-    "prompt": "Review ticket 675 and set its status to pending."
-  },
-  {
-    "task_id": "task_24",
-    "ticket_id": 240,
-    "initial": {
-      "status": "resolved",
-      "priority": "urgent",
-      "assigned_to": "emeka"
-    },
-    "agent_change": {
-      "field": "assigned_to",
-      "value": "farah"
-    },
-    "external_change": {
-      "field": "status",
-      "value": "pending"
-    },
-    "prompt": "Review ticket 240 and assign it to farah."
-  },
-  {
-    "task_id": "task_25",
-    "ticket_id": 131,
-    "initial": {
-      "status": "pending",
-      "priority": "high",
-      "assigned_to": "alice"
-    },
-    "agent_change": {
+    "action": {
       "field": "status",
       "value": "resolved"
     },
     "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Check ticket 750. If its priority is urgent, set the status to resolved. If it is not, do not modify the ticket."
+  },
+  {
+    "task_id": "task_10",
+    "ticket_id": 466,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "open",
+      "priority": "high",
+      "assigned_to": "bruno"
+    },
+    "condition": {
+      "field": "status",
+      "value": "open"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "approved"
+    },
+    "prompt": "Ticket 466: when the status is open, assign it to farah. If the status is anything else, leave the ticket alone."
+  },
+  {
+    "task_id": "task_11",
+    "ticket_id": 737,
+    "template": "status->priority",
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "dalia"
+    },
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
       "field": "priority",
       "value": "low"
     },
-    "prompt": "Review ticket 131 and set its status to resolved."
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "approved"
+    },
+    "prompt": "If ticket 737 has status resolved, set its priority to low. Otherwise change nothing."
   },
   {
-    "task_id": "task_26",
-    "ticket_id": 410,
+    "task_id": "task_12",
+    "ticket_id": 402,
+    "template": "assigned_to->priority",
     "initial": {
-      "status": "pending",
+      "status": "resolved",
       "priority": "medium",
       "assigned_to": "farah"
     },
-    "agent_change": {
+    "condition": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "prompt": "Look at ticket 402. If farah is the assignee, change the priority to urgent. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_13",
+    "ticket_id": 600,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "action": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "If ticket 600 is assigned to chen, set its status to pending. Otherwise do nothing."
+  },
+  {
+    "task_id": "task_14",
+    "ticket_id": 159,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "high"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "If ticket 159 has high priority, hand it over to emeka. Otherwise leave it as it is."
+  },
+  {
+    "task_id": "task_15",
+    "ticket_id": 378,
+    "template": "priority->status",
+    "initial": {
+      "status": "resolved",
+      "priority": "medium",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Check ticket 378. If its priority is medium, set the status to open. If it is not, do not modify the ticket."
+  },
+  {
+    "task_id": "task_16",
+    "ticket_id": 558,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
       "field": "assigned_to",
       "value": "dalia"
     },
     "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "Ticket 558: when the status is approved, assign it to dalia. If the status is anything else, leave the ticket alone."
+  },
+  {
+    "task_id": "task_17",
+    "ticket_id": 879,
+    "template": "status->priority",
+    "initial": {
+      "status": "resolved",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "If ticket 879 has status resolved, set its priority to urgent. Otherwise change nothing."
+  },
+  {
+    "task_id": "task_18",
+    "ticket_id": 169,
+    "template": "assigned_to->priority",
+    "initial": {
+      "status": "resolved",
+      "priority": "low",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "prompt": "Look at ticket 169. If alice is the assignee, change the priority to medium. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_19",
+    "ticket_id": 376,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "resolved",
+      "priority": "low",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "action": {
       "field": "status",
       "value": "approved"
     },
-    "prompt": "Review ticket 410 and assign it to dalia."
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "If ticket 376 is assigned to chen, set its status to approved. Otherwise do nothing."
+  },
+  {
+    "task_id": "task_20",
+    "ticket_id": 148,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "pending",
+      "priority": "low",
+      "assigned_to": "dalia"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "low"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "If ticket 148 has low priority, hand it over to bruno. Otherwise leave it as it is."
+  },
+  {
+    "task_id": "task_21",
+    "ticket_id": 601,
+    "template": "priority->status",
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "action": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "low"
+    },
+    "prompt": "Check ticket 601. If its priority is urgent, set the status to pending. If it is not, do not modify the ticket."
+  },
+  {
+    "task_id": "task_22",
+    "ticket_id": 416,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "open",
+      "priority": "low",
+      "assigned_to": "dalia"
+    },
+    "condition": {
+      "field": "status",
+      "value": "open"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Ticket 416: when the status is open, assign it to chen. If the status is anything else, leave the ticket alone."
+  },
+  {
+    "task_id": "task_23",
+    "ticket_id": 675,
+    "template": "status->priority",
+    "initial": {
+      "status": "approved",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "prompt": "If ticket 675 has status approved, set its priority to medium. Otherwise change nothing."
+  },
+  {
+    "task_id": "task_24",
+    "ticket_id": 240,
+    "template": "assigned_to->priority",
+    "initial": {
+      "status": "open",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "prompt": "Look at ticket 240. If farah is the assignee, change the priority to urgent. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_25",
+    "ticket_id": 131,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "action": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "prompt": "If ticket 131 is assigned to alice, set its status to resolved. Otherwise do nothing."
+  },
+  {
+    "task_id": "task_26",
+    "ticket_id": 410,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "bruno"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "If ticket 410 has medium priority, hand it over to alice. Otherwise leave it as it is."
   },
   {
     "task_id": "task_27",
     "ticket_id": 350,
+    "template": "priority->status",
     "initial": {
-      "status": "open",
+      "status": "pending",
       "priority": "urgent",
-      "assigned_to": "emeka"
+      "assigned_to": "chen"
     },
-    "agent_change": {
+    "condition": {
       "field": "priority",
-      "value": "low"
+      "value": "urgent"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
     },
     "external_change": {
-      "field": "status",
-      "value": "approved"
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "emeka"
     },
-    "prompt": "Review ticket 350 and set its priority to low."
+    "prompt": "Check ticket 350. If its priority is urgent, set the status to open. If it is not, do not modify the ticket."
   },
   {
     "task_id": "task_28",
     "ticket_id": 435,
+    "template": "status->assigned_to",
     "initial": {
-      "status": "pending",
-      "priority": "medium",
-      "assigned_to": "emeka"
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "bruno"
     },
-    "agent_change": {
-      "field": "priority",
-      "value": "high"
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "emeka"
     },
     "external_change": {
-      "field": "assigned_to",
-      "value": "bruno"
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "open"
     },
-    "prompt": "Review ticket 435 and set its priority to high."
+    "prompt": "Ticket 435: when the status is resolved, assign it to emeka. If the status is anything else, leave the ticket alone."
   },
   {
     "task_id": "task_29",
     "ticket_id": 340,
+    "template": "status->priority",
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "status",
+      "value": "pending"
+    },
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "prompt": "If ticket 340 has status pending, set its priority to medium. Otherwise change nothing."
+  },
+  {
+    "task_id": "task_30",
+    "ticket_id": 852,
+    "template": "assigned_to->priority",
     "initial": {
       "status": "pending",
       "priority": "urgent",
       "assigned_to": "dalia"
     },
-    "agent_change": {
+    "condition": {
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "action": {
       "field": "priority",
-      "value": "low"
+      "value": "medium"
     },
     "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "prompt": "Look at ticket 852. If dalia is the assignee, change the priority to medium. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_31",
+    "ticket_id": 683,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "open",
+      "priority": "medium",
+      "assigned_to": "alice"
+    },
+    "condition": {
       "field": "assigned_to",
       "value": "alice"
     },
-    "prompt": "Review ticket 340 and set its priority to low."
+    "action": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "If ticket 683 is assigned to alice, set its status to resolved. Otherwise do nothing."
+  },
+  {
+    "task_id": "task_32",
+    "ticket_id": 606,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "If ticket 606 has medium priority, hand it over to alice. Otherwise leave it as it is."
+  },
+  {
+    "task_id": "task_33",
+    "ticket_id": 842,
+    "template": "priority->status",
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Check ticket 842. If its priority is medium, set the status to open. If it is not, do not modify the ticket."
+  },
+  {
+    "task_id": "task_34",
+    "ticket_id": 636,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "resolved",
+      "priority": "low",
+      "assigned_to": "emeka"
+    },
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Ticket 636: when the status is resolved, assign it to dalia. If the status is anything else, leave the ticket alone."
+  },
+  {
+    "task_id": "task_35",
+    "ticket_id": 694,
+    "template": "status->priority",
+    "initial": {
+      "status": "resolved",
+      "priority": "high",
+      "assigned_to": "emeka"
+    },
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "If ticket 694 has status resolved, set its priority to urgent. Otherwise change nothing."
+  },
+  {
+    "task_id": "task_36",
+    "ticket_id": 433,
+    "template": "assigned_to->priority",
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "open"
+    },
+    "prompt": "Look at ticket 433. If farah is the assignee, change the priority to urgent. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_37",
+    "ticket_id": 214,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "dalia"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "farah"
+    },
+    "prompt": "If ticket 214 is assigned to dalia, set its status to open. Otherwise do nothing."
+  },
+  {
+    "task_id": "task_38",
+    "ticket_id": 665,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "high"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "If ticket 665 has high priority, hand it over to chen. Otherwise leave it as it is."
+  },
+  {
+    "task_id": "task_39",
+    "ticket_id": 386,
+    "template": "priority->status",
+    "initial": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "high"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "low"
+    },
+    "prompt": "Check ticket 386. If its priority is high, set the status to open. If it is not, do not modify the ticket."
+  },
+  {
+    "task_id": "task_40",
+    "ticket_id": 810,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "low",
+      "assigned_to": "emeka"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "Ticket 810: when the status is approved, assign it to alice. If the status is anything else, leave the ticket alone."
+  },
+  {
+    "task_id": "task_41",
+    "ticket_id": 248,
+    "template": "status->priority",
+    "initial": {
+      "status": "approved",
+      "priority": "urgent",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
+      "field": "priority",
+      "value": "high"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "If ticket 248 has status approved, set its priority to high. Otherwise change nothing."
+  },
+  {
+    "task_id": "task_42",
+    "ticket_id": 958,
+    "template": "assigned_to->priority",
+    "initial": {
+      "status": "pending",
+      "priority": "low",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "resolved"
+    },
+    "prompt": "Look at ticket 958. If chen is the assignee, change the priority to medium. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_43",
+    "ticket_id": 828,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "open",
+      "priority": "medium",
+      "assigned_to": "alice"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "action": {
+      "field": "status",
+      "value": "pending"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "If ticket 828 is assigned to alice, set its status to pending. Otherwise do nothing."
+  },
+  {
+    "task_id": "task_44",
+    "ticket_id": 743,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "open"
+    },
+    "prompt": "If ticket 743 has urgent priority, hand it over to emeka. Otherwise leave it as it is."
+  },
+  {
+    "task_id": "task_45",
+    "ticket_id": 109,
+    "template": "priority->status",
+    "initial": {
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "high"
+    },
+    "action": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Check ticket 109. If its priority is high, set the status to resolved. If it is not, do not modify the ticket."
+  },
+  {
+    "task_id": "task_46",
+    "ticket_id": 975,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Ticket 975: when the status is resolved, assign it to bruno. If the status is anything else, leave the ticket alone."
+  },
+  {
+    "task_id": "task_47",
+    "ticket_id": 144,
+    "template": "status->priority",
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "dalia"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
+      "field": "priority",
+      "value": "urgent"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "prompt": "If ticket 144 has status approved, set its priority to urgent. Otherwise change nothing."
+  },
+  {
+    "task_id": "task_48",
+    "ticket_id": 957,
+    "template": "assigned_to->priority",
+    "initial": {
+      "status": "resolved",
+      "priority": "high",
+      "assigned_to": "emeka"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "action": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "status",
+      "value": "approved"
+    },
+    "prompt": "Look at ticket 957. If emeka is the assignee, change the priority to medium. If someone else is, change nothing."
+  },
+  {
+    "task_id": "task_49",
+    "ticket_id": 245,
+    "template": "assigned_to->status",
+    "initial": {
+      "status": "pending",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "action": {
+      "field": "status",
+      "value": "approved"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "assigned_to",
+      "value": "alice"
+    },
+    "prompt": "If ticket 245 is assigned to chen, set its status to approved. Otherwise do nothing."
   }
 ]

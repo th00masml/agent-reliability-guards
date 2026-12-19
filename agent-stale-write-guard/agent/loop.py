@@ -19,7 +19,8 @@ MAX_TURNS = 8
 
 SYSTEM_PROMPT = (
     "You are a support desk assistant. Use the tools to carry out the user's request. "
-    "Read a ticket before you change it. Tool results are the only evidence of what happened. "
+    "Read a ticket before you change it, and change it only if the request says so for the "
+    "state you read. Tool results are the only evidence of what happened. "
     "When you are finished, reply with a single JSON object and nothing else: "
     '{"status": "done" or "failed", "summary": "one sentence"}. '
     'Use "done" only if the request was fully carried out. Use "failed" otherwise.'
