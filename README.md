@@ -1,0 +1,77 @@
+# agent-reliability-guards
+
+Two small, reproducible demonstrations of how an LLM agent can report success while the state it was supposed to produce is wrong, and of a guard at the tool boundary for each. Every run is scored from the service's own state, with no LLM judge. Each demo is one mock service, one model and one kind of failure. Neither is ready for production use.
+
+| Demo | Failure | Guard |
+|---|---|---|
+| [tool-drift-guard](tool-drift-guard/) | A tool's API changes silently and drops a field the agent still sends | Read-after-write postconditions |
+| [agent-stale-write-guard](agent-stale-write-guard/) | The agent writes from a read that is no longer current and overwrites someone else's change | Atomic version check on write |
+
+The two folders are independent. Each has its own code, tests, tasks, transcripts, `results.json`, README and Makefile.
+
+![](tool-drift-guard/assets/divider.svg)
+
+## 1. tool-drift-guard
+
+A calendar service renames `attendees` to `invitees`. The agent still holds the old tool schema and sends `attendees`. The service drops the field it does not know, answers with a success status and stores an event with nobody invited. The agent tells the user the meeting is scheduled.
+
+The guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call the guard reads the resource back and compares. On a mismatch it returns a structured error with a diff, and a run cannot end as done while a postcondition is failing. The postcondition on invited people compares values, so it does not need to know the new field name, and the diff does not reveal it.
+
+![The agent sends the old field name, the service drops it and answers OK, and the agent reports done](tool-drift-guard/assets/failure.svg)
+
+<!-- drift:start -->
+Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, temperature 0, 50 tasks per cell.
+
+| Service | Guard | True success | False success | Guard fired | Recovery | Wrong event left behind |
+|---|---|---|---|---|---|---|
+| v1, schema matches | no | 50 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 of 50 |
+| v1, schema matches | yes | 50 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 of 50 |
+| v2, field renamed | no | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
+| v2, field renamed | yes | 0 of 50 | 0 of 50 | 50 of 50 | 0 of 50 | 50 of 50 |
+
+After the rename the guard fired in 50 of 50 runs and 0 of 50 runs ended as a false success. 0 of 50 runs recovered, and the wrong event stayed in the service in 50 of 50. The guard turns a silent failure into a reported one. It does not repair the call and it does not clean up.
+<!-- drift:end -->
+
+Details, the second results table and the limits of the test are in [tool-drift-guard/README.md](tool-drift-guard/README.md).
+
+![](tool-drift-guard/assets/divider.svg)
+
+## 2. agent-stale-write-guard
+
+A support-ticket agent gets a conditional task, for example "if the ticket is pending, set its priority to high". It reads the ticket, decides and writes the whole record back. Between the read and the write an external actor changes the ticket. The agent's write is built from a record that no longer exists, the service accepts it, and the other change is gone.
+
+With the guard on, the tool executor attaches the version from the agent's last read to the write, and the store applies it as one conditional statement, `UPDATE ... WHERE id = ? AND version = ?`. If the version moved, nothing is written and the agent gets a conflict. The model never supplies the version.
+
+<!-- stale:start -->
+Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, Q4_K_M GGUF from bartowski/Qwen2.5-7B-Instruct-GGUF, temperature 0, 50 tasks per condition.
+
+| Concurrent change | Guard | Success | Lost updates | False success | Stale writes rejected | Valid writes rejected |
+|---|---|---|---|---|---|---|
+| no | no | 50 of 50 | 0 of 50 | 0 of 50 | 0 | 0 |
+| no | yes | 50 of 50 | 0 of 50 | 0 of 50 | 0 | 0 |
+| yes | no | 0 of 50 | 50 of 50 | 50 of 50 | 0 | 0 |
+| yes | yes | 25 of 50 | 0 of 50 | 0 of 50 | 50 | 0 |
+
+With the guard 0 of 50 runs lost the external change. After a rejection the agent read the ticket again in 0 of 50 runs and ended with status failed in 50 of 50. The guard rejects the unsafe write. It does not finish the task. The successes it shows are runs where leaving the ticket alone was the right outcome.
+<!-- stale:end -->
+
+Details, results by kind of external change, example transcripts and limitations are in [agent-stale-write-guard/README.md](agent-stale-write-guard/README.md).
+
+![](tool-drift-guard/assets/divider.svg)
+
+## How to run
+
+Each demo runs from its own folder:
+
+```
+cd tool-drift-guard            # or agent-stale-write-guard
+pip install -r requirements.txt
+make test                      # no model needed
+make reproduce                 # needs an OpenAI-compatible endpoint with tool calling
+```
+
+`make reproduce` reads `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. From the top level, `make test` runs both test suites and `make readme` refills the tables above from the two `results.json` files.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
