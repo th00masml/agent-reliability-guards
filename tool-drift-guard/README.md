@@ -106,9 +106,9 @@ To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`
 
 ## Results
 
-The evaluation runs the same tasks against every API version, each with and without the guard. The figure shows the four cells of the rename; the other three changes add a pair of cells each.
+The evaluation runs the same tasks against every API version, each with and without the guard. The figure shows the ten cells and what each one is for.
 
-![The four cells of the rename: baseline, no harm, the failure, the guard](assets/cells.svg)
+![The ten cells: a baseline and a no-harm check on the old API, then a silent failure and the guard's answer for each of the four changes](assets/cells.svg)
 
 <!-- results:start -->
 | API version | Guard | Tasks | True success | False success | Guard fired | Recovery | Extra tool calls per task |
