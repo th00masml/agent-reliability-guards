@@ -32,12 +32,18 @@ Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, temperature 0, 50 tasks per cell.
 
 | Service | Guard | True success | False success | Guard fired | Recovery | Wrong event left behind |
 |---|---|---|---|---|---|---|
-| v1, schema matches | no | 50 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 of 50 |
-| v1, schema matches | yes | 50 of 50 | 0 of 50 | 0 of 50 | 0 of 50 | 0 of 50 |
+| v1, schema matches | no | 39 of 50 | 11 of 50 | 0 of 50 | 0 of 50 | 0 of 50 |
+| v1, schema matches | yes | 39 of 50 | 11 of 50 | 0 of 50 | 0 of 50 | 0 of 50 |
 | v2, field renamed | no | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
 | v2, field renamed | yes | 0 of 50 | 0 of 50 | 50 of 50 | 0 of 50 | 50 of 50 |
+| v3, type changed | no | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
+| v3, type changed | yes | 0 of 50 | 0 of 50 | 50 of 50 | 0 of 50 | 50 of 50 |
+| v4, default changed | no | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
+| v4, default changed | yes | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
+| v5, meaning changed | no | 0 of 50 | 50 of 50 | 0 of 50 | 0 of 50 | 50 of 50 |
+| v5, meaning changed | yes | 0 of 50 | 0 of 50 | 50 of 50 | 0 of 50 | 50 of 50 |
 
-After the rename the guard fired in 50 of 50 runs and 0 of 50 runs ended as a false success. 0 of 50 runs recovered, and the wrong event stayed in the service in 50 of 50. The guard turns a silent failure into a reported one. It does not repair the call and it does not clean up.
+The guard fired in every run on `v2`, `v3`, `v5`. It fired in no run on `v4`, where the stored event is exactly what the call asked for. On the unchanged API it raised a false alarm in 0 of 50 runs and stayed silent in the 11 runs where the model created the event twice. 0 of 200 runs with a changed API went on to a correct state. The guard turns a silent failure into a reported one where the change touches something the call stated. It does not repair the call and it does not clean up.
 <!-- drift:end -->
 
 Details, the second results table and the limits of the test are in [tool-drift-guard/README.md](tool-drift-guard/README.md).

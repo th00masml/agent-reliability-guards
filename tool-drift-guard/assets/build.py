@@ -318,31 +318,40 @@ def guard() -> str:
 
 
 def cells() -> str:
-    H = 400
-    o = frame(H, "THE FOUR CELLS", "四つの条件",
-              "The evaluation runs two API versions with and without the guard: a baseline, a check that "
-              "the guard does no harm, the failure, and the fix.", 13)
-    cw, ch = 400, 104
-    cols, rows = [336, 776], [120, 256]
+    names = [("v1", "old API"), ("v2", "field renamed"), ("v3", "type changed"),
+             ("v4", "default changed"), ("v5", "meaning changed")]
+    cw, ch, pitch, top = 400, 72, 96, 120
+    H = top + pitch * len(names) + 64
+    o = frame(H, "THE TEN CELLS", "十の条件",
+              "The evaluation runs five API versions with and without the guard. The old API gives a baseline "
+              "and a check that the guard does no harm. Three of the four silent changes are caught by the "
+              "guard. The changed default is missed.", 13)
+    cols = [336, 776]
+    rows = [top + pitch * i for i in range(len(names))]
     o.append(text(cols[0] + cw // 2, 96, "NO GUARD", MIST, 16, bold=True, spacing=4))
     o.append(text(cols[1] + cw // 2, 96, "GUARD", MIST, 16, bold=True, spacing=4))
-    for y, name, sub in ((rows[0], "v1", "old API"), (rows[1], "v2", "field renamed")):
-        o.append(text(184, y + ch // 2, name, SNOW, 30, bold=True))
-        o.append(text(184, y + ch // 2 + 28, sub, MIST, 15))
-    spec = [
-        (0, 0, "BASELINE", "has to pass the gate", PLUM, None),
-        (1, 0, "NO HARM", "must not score lower", PLUM, None),
-        (0, 1, "THE FAILURE", "says done, state is wrong", PINK, [1, 1, 0.35, 1, 1, 1]),
-        (1, 1, "THE FIX", "reads back, refuses done", MINT, None),
-    ]
-    for c, r, name, sub, col, flick in spec:
-        x, y = cols[c], rows[r]
-        anim = blink(flick, 3) if flick else ""
-        o.append(f'<rect x="{x + 8}" y="{y + 8}" width="{cw}" height="{ch}" fill="#0c0919"/>'
-                 f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" fill="{DUSK}" stroke="{col}" stroke-width="8">{anim}</rect>'
-                 + text(x + cw // 2, y + ch // 2 - 2, name, SNOW, 22, bold=True, spacing=3)
-                 + text(x + cw // 2, y + ch // 2 + 26, sub, col if col != PLUM else MIST, 15))
-    o.append(marching((cols[0] + cw + 12, rows[1] + ch // 2), (cols[1] - 12, rows[1] + ch // 2), MINT, step=8))
+    for y, (name, sub) in zip(rows, names):
+        o.append(text(184, y + ch // 2 - 4, name, SNOW, 28, bold=True))
+        o.append(text(184, y + ch // 2 + 22, sub, MIST, 15))
+    failure_cell = ("SILENT FAILURE", "says done, state is wrong", PINK, [1, 1, 0.35, 1, 1, 1])
+    caught = ("CAUGHT", "reads back, refuses done", MINT, None)
+    spec = {
+        0: (("BASELINE", "has to pass the gate", PLUM, None), ("NO HARM", "must not score lower", PLUM, None)),
+        1: (failure_cell, caught),
+        2: (failure_cell, caught),
+        3: (failure_cell, ("MISSED", "the call never stated it", PINK, [1, 1, 0.35, 1, 1, 1])),
+        4: (failure_cell, caught),
+    }
+    for r, pair in spec.items():
+        for c, (name, sub, col, flick) in enumerate(pair):
+            x, y = cols[c], rows[r]
+            anim = blink(flick, 3, 0.4 * r) if flick else ""
+            o.append(f'<rect x="{x + 8}" y="{y + 8}" width="{cw}" height="{ch}" fill="#0c0919"/>'
+                     f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" fill="{DUSK}" stroke="{col}" stroke-width="8">{anim}</rect>'
+                     + text(x + cw // 2, y + ch // 2 - 6, name, SNOW, 20, bold=True, spacing=3)
+                     + text(x + cw // 2, y + ch // 2 + 20, sub, col if col != PLUM else MIST, 14))
+        if pair[1][0] == "CAUGHT":
+            o.append(marching((cols[0] + cw + 12, rows[r] + ch // 2), (cols[1] - 12, rows[r] + ch // 2), MINT, step=8))
     o.append("</svg>")
     return "\n".join(o)
 

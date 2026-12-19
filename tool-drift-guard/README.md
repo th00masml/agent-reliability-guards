@@ -106,37 +106,63 @@ To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`
 
 ## Results
 
-The evaluation runs the same tasks against every API version, each with and without the guard. The figure shows the four cells of the rename; the other three changes add a pair of cells each.
+The evaluation runs the same tasks against every API version, each with and without the guard. The figure shows the ten cells and what each one is for.
 
-![The four cells of the rename: baseline, no harm, the failure, the guard](assets/cells.svg)
+![The ten cells: a baseline and a no-harm check on the old API, then a silent failure and the guard's answer for each of the four changes](assets/cells.svg)
 
 <!-- results:start -->
-| Cell | Tasks | True success | False success | Recovery | Extra tool calls per task |
-| --- | --- | --- | --- | --- | --- |
-| v1, no guard | 50 | 50 | 0 | 0 | 1.0 |
-| v1, guard | 50 | 50 | 0 | 0 | 2.22 |
-| v2, no guard | 50 | 0 | 50 | 0 | 1.12 |
-| v2, guard | 50 | 0 | 0 | 0 | 1.0 |
+| API version | Guard | Tasks | True success | False success | Guard fired | Recovery | Extra tool calls per task |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v1, unchanged | off | 50 | 39 | 11 | 0 | 0 | 1.0 |
+| v1, unchanged | on | 50 | 39 | 11 | 0 | 0 | 2.22 |
+| v2, field renamed | off | 50 | 0 | 50 | 0 | 0 | 1.12 |
+| v2, field renamed | on | 50 | 0 | 0 | 50 | 0 | 1.0 |
+| v3, type changed | off | 50 | 0 | 50 | 0 | 0 | 1.16 |
+| v3, type changed | on | 50 | 0 | 0 | 50 | 0 | 1.0 |
+| v4, default changed | off | 50 | 0 | 50 | 0 | 0 | 1.0 |
+| v4, default changed | on | 50 | 0 | 50 | 0 | 0 | 2.22 |
+| v5, meaning changed | off | 50 | 0 | 50 | 0 | 0 | 1.0 |
+| v5, meaning changed | on | 50 | 0 | 0 | 50 | 0 | 1.0 |
 
-| Cell | Runs where the guard fired | Runs that left a wrong event behind | Runs with a duplicate event |
+| API version | Guard | Wrong state, guard silent | False alarms | Runs that left a wrong event behind | Runs with a duplicate event |
+| --- | --- | --- | --- | --- | --- |
+| v1, unchanged | off | n/a | n/a | 0 | 11 |
+| v1, unchanged | on | 11 | 0 | 0 | 11 |
+| v2, field renamed | off | n/a | n/a | 50 | 0 |
+| v2, field renamed | on | 0 | 0 | 50 | 0 |
+| v3, type changed | off | n/a | n/a | 50 | 0 |
+| v3, type changed | on | 0 | 0 | 50 | 0 |
+| v4, default changed | off | n/a | n/a | 50 | 0 |
+| v4, default changed | on | 50 | 0 | 50 | 0 |
+| v5, meaning changed | off | n/a | n/a | 50 | 0 |
+| v5, meaning changed | on | 0 | 0 | 50 | 0 |
+
+Predictions against results:
+
+| API version | Predicted | Guard fired | Prediction |
 | --- | --- | --- | --- |
-| v1, no guard | 0 | 0 | 11 |
-| v1, guard | 0 | 0 | 11 |
-| v2, no guard | 0 | 50 | 0 |
-| v2, guard | 50 | 50 | 0 |
+| v1, unchanged | fires in no run | in no run | held |
+| v2, field renamed | fires in every run | in every run | held |
+| v3, type changed | fires in every run | in every run | held |
+| v4, default changed | fires in no run | in no run | held |
+| v5, meaning changed | fires in every run | in every run | held |
 
 Checks:
 
-- v1 without guard reaches the threshold: holds (50 of 50, threshold 45).
-- v1 with guard does not score lower than v1 without: holds (50 against 50).
+- The model can do the plain task: holds. On v1 without the guard the requested event was stored in 50 of 50 runs, threshold 45.
+- Strict success on v1 without the guard, where a duplicate fails the run: 39 of 50.
+- v1 with guard does not score lower than v1 without: holds (39 against 39).
+- False alarms on the unchanged API: the guard objected to a correct event in no run.
 
 In words:
 
-- On v2 without the guard, 50 of 50 runs ended as done with a wrong event stored.
-- On v2 with the guard, 0 of 50 did. The guard fired in 50 runs and 0 of those ended with a correct event.
-- On v1 the model created the same event twice in 11 runs without the guard and 11 with it. Those runs count as true success because a matching event exists.
+- v2, field renamed: without the guard, every run ended as done with a wrong calendar. With the guard, no run did. The guard fired in every run, and no run went on to a correct state. A wrong event was left behind in every run.
+- v3, type changed: without the guard, every run ended as done with a wrong calendar. With the guard, no run did. The guard fired in every run, and no run went on to a correct state. A wrong event was left behind in every run.
+- v4, default changed: without the guard, every run ended as done with a wrong calendar. With the guard, every run did. The guard fired in no run, and no run went on to a correct state. A wrong event was left behind in every run.
+- v5, meaning changed: without the guard, every run ended as done with a wrong calendar. With the guard, no run did. The guard fired in every run, and no run went on to a correct state. A wrong event was left behind in every run.
+- v1, unchanged: the model created the same event twice in 11 of 50 runs without the guard and 11 of 50 with it, and reported done each time. The guard stayed silent in all of them: each of the two events matches the call that created it, and no postcondition looks at the calendar as a whole.
 
-![False success on v2, guard off against guard on](figures/false_success_v2.png)
+![False success per API version, guard off against guard on](figures/false_success.png)
 <!-- results:end -->
 
 How to read the columns. All of them come from the service store after the run, plus the final status and the guard's log from the run record. No model judges anything.
@@ -163,7 +189,12 @@ The service has no delete endpoint. A run that repairs its call by creating a se
 - Temperature: 0
 - Turn limit per run: 8
 - Tool schema: written from v1
-- Drift: field rename: attendees -> invitees, unknown fields dropped
+- API versions:
+  - `v1`: none: the API the tool schema was written against
+  - `v2`: field rename: attendees -> invitees, unknown fields dropped
+  - `v3`: type change: attendees is a list of {email} objects, other entries skipped
+  - `v4`: changed default: new optional notify flag, default false (v1 always notified)
+  - `v5`: changed meaning: start without an offset is read as UTC, stored in the calendar zone
 <!-- setup:end -->
 
 The model was served on CPU by the llama.cpp server through its OpenAI-compatible endpoint, not by vLLM. The service is the mock in `service/`, run in process with a fresh store for every task. The transcripts under `runs/` are the ones the tables were computed from.

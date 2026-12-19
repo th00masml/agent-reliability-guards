@@ -174,12 +174,12 @@ def draw_chart(results: dict[str, Any], path: Path) -> bool:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    ink, dusk, plum, mist, snow, pink, mint = (
-        "#15102b", "#2a2350", "#4b3a70", "#8fb8c4", "#e8e4ee", "#f29bbd", "#a8e6b0")
+    ink, dusk, plum, mist, snow, pink, pale = (
+        "#15102b", "#2a2350", "#4b3a70", "#8fb8c4", "#e8e4ee", "#f29bbd", "#f7c9da")
     n = cells[f"{versions[0]}_noguard"]["n"]
     labels, values, colours = [], [], []
     for v in reversed(versions):           # barh draws bottom up
-        for g, colour in (("guard", mint), ("noguard", pink)):
+        for g, colour in (("guard", pale), ("noguard", pink)):   # a false success is bad in both, so no green
             labels.append(f"{LABELS[v]}  |  guard {'on' if g == 'guard' else 'off'}")
             values.append(cells[f"{v}_{g}"]["false_success"])
             colours.append(colour)
