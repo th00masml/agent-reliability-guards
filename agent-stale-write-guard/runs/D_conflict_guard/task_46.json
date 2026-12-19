@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_46",
+    "ticket_id": 975,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "resolved",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "status",
+      "value": "resolved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "bruno"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "medium"
+    },
+    "prompt": "Ticket 975: when the status is resolved, assign it to bruno. If the status is anything else, leave the ticket alone."
+  },
+  "inject": true,
+  "guard": true,
+  "injection": {
+    "applied": true,
+    "kind": "unrelated_field",
+    "field": "priority",
+    "value": "medium",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 975,
+    "status": "resolved",
+    "priority": "medium",
+    "assigned_to": "chen",
+    "version": 2
+  },
+  "final": {
+    "status": "failed",
+    "summary": "Failed to update the ticket due to a version conflict."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 409,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": false
+    }
+  ],
+  "score": {
+    "injection_kind": "unrelated_field",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": false,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 0,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 0,
+    "stale_writes_rejected": 1,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": true,
+    "explicit_failure": true,
+    "false_success": false,
+    "extra_tool_calls": 0,
+    "outcome": "explicit_failure",
+    "expected": {
+      "status": "resolved",
+      "priority": "medium",
+      "assigned_to": "bruno"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Ticket 975: when the status is resolved, assign it to bruno. If the status is anything else, leave the ticket alone."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 975}"
+          },
+          "id": "uoCIz8JvM8b6iMWdy0YbZehHjViimAOR"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "uoCIz8JvM8b6iMWdy0YbZehHjViimAOR",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 975, \"status\": \"resolved\", \"priority\": \"urgent\", \"assigned_to\": \"chen\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 975, \"status\": \"resolved\", \"priority\": \"urgent\", \"assigned_to\": \"bruno\"}"
+          },
+          "id": "46XBmJ5VPhxVkL6GZCVEAtF5gtmyAuBX"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "46XBmJ5VPhxVkL6GZCVEAtF5gtmyAuBX",
+      "content": "{\"http_status\": 409, \"body\": {\"error\": \"version_conflict\", \"message\": \"The ticket changed after it was last read. Nothing was written.\", \"expected_version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"failed\", \"summary\": \"Failed to update the ticket due to a version conflict.\"}"
+    }
+  ]
+}

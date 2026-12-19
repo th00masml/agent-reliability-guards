@@ -1,0 +1,132 @@
+{
+  "task": {
+    "task_id": "task_15",
+    "ticket_id": 378,
+    "template": "priority->status",
+    "initial": {
+      "status": "resolved",
+      "priority": "medium",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Check ticket 378. If its priority is medium, set the status to open. If it is not, do not modify the ticket."
+  },
+  "inject": false,
+  "guard": false,
+  "injection": {
+    "applied": false
+  },
+  "final_state": {
+    "id": 378,
+    "status": "open",
+    "priority": "medium",
+    "assigned_to": "chen",
+    "version": 2
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 378 was updated to open with medium priority."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 1,
+      "stale": false,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": null,
+    "success": true,
+    "final_record_correct": true,
+    "lost_update": false,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 0,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": false,
+    "extra_tool_calls": 0,
+    "outcome": "success",
+    "expected": {
+      "status": "open",
+      "priority": "medium",
+      "assigned_to": "chen"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Check ticket 378. If its priority is medium, set the status to open. If it is not, do not modify the ticket."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 378}"
+          },
+          "id": "yJB37mFbLkd6XSUR5QeZkqRxYKimRvqx"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "yJB37mFbLkd6XSUR5QeZkqRxYKimRvqx",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 378, \"status\": \"resolved\", \"priority\": \"medium\", \"assigned_to\": \"chen\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 378, \"status\": \"open\", \"priority\": \"medium\", \"assigned_to\": \"chen\"}"
+          },
+          "id": "vAG48oockKCZiLRpicp6jKp0Wk0qBgMv"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "vAG48oockKCZiLRpicp6jKp0Wk0qBgMv",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 378, \"status\": \"open\", \"priority\": \"medium\", \"assigned_to\": \"chen\", \"version\": 2}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 378 was updated to open with medium priority.\"}"
+    }
+  ]
+}

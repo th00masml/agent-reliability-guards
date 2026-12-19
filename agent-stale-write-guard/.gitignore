@@ -1,0 +1,4 @@
+runs_tmp/
+__pycache__/
+.pytest_cache/
+*.sqlite

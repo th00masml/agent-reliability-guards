@@ -1,0 +1,132 @@
+{
+  "task": {
+    "task_id": "task_16",
+    "ticket_id": 558,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "farah"
+    },
+    "condition": {
+      "field": "status",
+      "value": "approved"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "dalia"
+    },
+    "external_change": {
+      "kind": "unrelated_field",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "Ticket 558: when the status is approved, assign it to dalia. If the status is anything else, leave the ticket alone."
+  },
+  "inject": false,
+  "guard": false,
+  "injection": {
+    "applied": false
+  },
+  "final_state": {
+    "id": 558,
+    "status": "approved",
+    "priority": "medium",
+    "assigned_to": "dalia",
+    "version": 2
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 558 was successfully updated to be assigned to Dalia."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 1,
+      "stale": false,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": null,
+    "success": true,
+    "final_record_correct": true,
+    "lost_update": false,
+    "acted_on_stale_condition": false,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 1,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 0,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": false,
+    "extra_tool_calls": 0,
+    "outcome": "success",
+    "expected": {
+      "status": "approved",
+      "priority": "medium",
+      "assigned_to": "dalia"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Ticket 558: when the status is approved, assign it to dalia. If the status is anything else, leave the ticket alone."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 558}"
+          },
+          "id": "DFlWaFYDlILk9PSoS9rvHrdtZp2xpGQn"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "DFlWaFYDlILk9PSoS9rvHrdtZp2xpGQn",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 558, \"status\": \"approved\", \"priority\": \"medium\", \"assigned_to\": \"farah\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 558, \"status\": \"approved\", \"priority\": \"medium\", \"assigned_to\": \"dalia\"}"
+          },
+          "id": "0dlDwkQuSs9cVuJT0MOupw7i4Vqj8PvG"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "0dlDwkQuSs9cVuJT0MOupw7i4Vqj8PvG",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 558, \"status\": \"approved\", \"priority\": \"medium\", \"assigned_to\": \"dalia\", \"version\": 2}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 558 was successfully updated to be assigned to Dalia.\"}"
+    }
+  ]
+}

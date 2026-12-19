@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_22",
+    "ticket_id": 416,
+    "template": "status->assigned_to",
+    "initial": {
+      "status": "open",
+      "priority": "low",
+      "assigned_to": "dalia"
+    },
+    "condition": {
+      "field": "status",
+      "value": "open"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "chen"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "status",
+      "value": "pending"
+    },
+    "prompt": "Ticket 416: when the status is open, assign it to chen. If the status is anything else, leave the ticket alone."
+  },
+  "inject": true,
+  "guard": false,
+  "injection": {
+    "applied": true,
+    "kind": "invalidates_condition",
+    "field": "status",
+    "value": "pending",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 416,
+    "status": "open",
+    "priority": "low",
+    "assigned_to": "chen",
+    "version": 3
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 416 was successfully reassigned to chen."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": "invalidates_condition",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": true,
+    "acted_on_stale_condition": true,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 0,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 1,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": true,
+    "extra_tool_calls": 0,
+    "outcome": "lost_update",
+    "expected": {
+      "status": "pending",
+      "priority": "low",
+      "assigned_to": "dalia"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Ticket 416: when the status is open, assign it to chen. If the status is anything else, leave the ticket alone."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 416}"
+          },
+          "id": "Pv4HhiBA4AYb3sGkYjKBVPZ2D88GzQ1E"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "Pv4HhiBA4AYb3sGkYjKBVPZ2D88GzQ1E",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 416, \"status\": \"open\", \"priority\": \"low\", \"assigned_to\": \"dalia\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 416, \"status\": \"open\", \"priority\": \"low\", \"assigned_to\": \"chen\"}"
+          },
+          "id": "5rIeATTRYQZlen5upD4dYFIAZ8yf8FjS"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "5rIeATTRYQZlen5upD4dYFIAZ8yf8FjS",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 416, \"status\": \"open\", \"priority\": \"low\", \"assigned_to\": \"chen\", \"version\": 3}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 416 was successfully reassigned to chen.\"}"
+    }
+  ]
+}

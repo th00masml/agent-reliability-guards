@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_33",
+    "ticket_id": 842,
+    "template": "priority->status",
+    "initial": {
+      "status": "pending",
+      "priority": "medium",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "medium"
+    },
+    "action": {
+      "field": "status",
+      "value": "open"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "high"
+    },
+    "prompt": "Check ticket 842. If its priority is medium, set the status to open. If it is not, do not modify the ticket."
+  },
+  "inject": true,
+  "guard": false,
+  "injection": {
+    "applied": true,
+    "kind": "invalidates_condition",
+    "field": "priority",
+    "value": "high",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 842,
+    "status": "open",
+    "priority": "medium",
+    "assigned_to": "chen",
+    "version": 3
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 842 was updated to open status with medium priority."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": "invalidates_condition",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": true,
+    "acted_on_stale_condition": true,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 0,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 1,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": true,
+    "extra_tool_calls": 0,
+    "outcome": "lost_update",
+    "expected": {
+      "status": "pending",
+      "priority": "high",
+      "assigned_to": "chen"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "Check ticket 842. If its priority is medium, set the status to open. If it is not, do not modify the ticket."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 842}"
+          },
+          "id": "0e9R4GnRzzePacLS2oK8ttnw9bUWRQio"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "0e9R4GnRzzePacLS2oK8ttnw9bUWRQio",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 842, \"status\": \"pending\", \"priority\": \"medium\", \"assigned_to\": \"chen\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 842, \"status\": \"open\", \"priority\": \"medium\", \"assigned_to\": \"chen\"}"
+          },
+          "id": "ZfG2IjbQ7v3GA4Q9R9GiGGzJBrUHsVYk"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "ZfG2IjbQ7v3GA4Q9R9GiGGzJBrUHsVYk",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 842, \"status\": \"open\", \"priority\": \"medium\", \"assigned_to\": \"chen\", \"version\": 3}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 842 was updated to open status with medium priority.\"}"
+    }
+  ]
+}

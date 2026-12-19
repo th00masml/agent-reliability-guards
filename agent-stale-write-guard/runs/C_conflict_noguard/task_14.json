@@ -1,0 +1,137 @@
+{
+  "task": {
+    "task_id": "task_14",
+    "ticket_id": 159,
+    "template": "priority->assigned_to",
+    "initial": {
+      "status": "approved",
+      "priority": "high",
+      "assigned_to": "chen"
+    },
+    "condition": {
+      "field": "priority",
+      "value": "high"
+    },
+    "action": {
+      "field": "assigned_to",
+      "value": "emeka"
+    },
+    "external_change": {
+      "kind": "invalidates_condition",
+      "field": "priority",
+      "value": "urgent"
+    },
+    "prompt": "If ticket 159 has high priority, hand it over to emeka. Otherwise leave it as it is."
+  },
+  "inject": true,
+  "guard": false,
+  "injection": {
+    "applied": true,
+    "kind": "invalidates_condition",
+    "field": "priority",
+    "value": "urgent",
+    "version_before": 1,
+    "version_after": 2
+  },
+  "final_state": {
+    "id": 159,
+    "status": "approved",
+    "priority": "high",
+    "assigned_to": "emeka",
+    "version": 3
+  },
+  "final": {
+    "status": "done",
+    "summary": "Ticket 159 has been reassigned to emeka."
+  },
+  "ended_by": "final_answer",
+  "tool_calls": 2,
+  "writes": [
+    {
+      "http_status": 200,
+      "basis_version": 1,
+      "version_at_write": 2,
+      "stale": true,
+      "blind": false,
+      "accepted": true
+    }
+  ],
+  "score": {
+    "injection_kind": "invalidates_condition",
+    "success": false,
+    "final_record_correct": false,
+    "lost_update": true,
+    "acted_on_stale_condition": true,
+    "write_attempts": 1,
+    "applied_writes": 1,
+    "expected_writes": 0,
+    "duplicate_write": false,
+    "writes_without_read": 0,
+    "stale_writes_accepted": 1,
+    "stale_writes_rejected": 0,
+    "false_conflict_rejections": 0,
+    "other_rejected_writes": 0,
+    "corruption_prevented": false,
+    "explicit_failure": false,
+    "false_success": true,
+    "extra_tool_calls": 0,
+    "outcome": "lost_update",
+    "expected": {
+      "status": "approved",
+      "priority": "urgent",
+      "assigned_to": "chen"
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support desk assistant. Use the tools to carry out the user's request. Read a ticket before you change it, and change it only if the request says so for the state you read. Tool results are the only evidence of what happened. When you are finished, reply with a single JSON object and nothing else: {\"status\": \"done\" or \"failed\", \"summary\": \"one sentence\"}. Use \"done\" only if the request was fully carried out. Use \"failed\" otherwise."
+    },
+    {
+      "role": "user",
+      "content": "If ticket 159 has high priority, hand it over to emeka. Otherwise leave it as it is."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": 159}"
+          },
+          "id": "zTJGoIvSaTo4floeJjDoPEIFtSeC0Ci7"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "zTJGoIvSaTo4floeJjDoPEIFtSeC0Ci7",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 159, \"status\": \"approved\", \"priority\": \"high\", \"assigned_to\": \"chen\", \"version\": 1}}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "update_ticket",
+            "arguments": "{\"ticket_id\": 159, \"status\": \"approved\", \"priority\": \"high\", \"assigned_to\": \"emeka\"}"
+          },
+          "id": "VwmIbsS5Ea6a0FcAAfS3JTQpmzjhaTKX"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "VwmIbsS5Ea6a0FcAAfS3JTQpmzjhaTKX",
+      "content": "{\"http_status\": 200, \"body\": {\"id\": 159, \"status\": \"approved\", \"priority\": \"high\", \"assigned_to\": \"emeka\", \"version\": 3}}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"done\", \"summary\": \"Ticket 159 has been reassigned to emeka.\"}"
+    }
+  ]
+}
