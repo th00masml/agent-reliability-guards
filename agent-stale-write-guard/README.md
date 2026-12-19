@@ -14,9 +14,15 @@ Example: the task is "if the ticket is pending, set its priority to high". The a
 
 The tasks here are all conditional on the ticket's state. So the problem is not only that a full-record write carries old fields. The decision itself was made on stale data, and a write that touched just one field would still act on a condition that stopped being true.
 
+![The agent reads the ticket, a person approves it, the agent writes its old copy back, the service answers OK and the approval is gone](assets/failure.svg)
+
+![](assets/divider.svg)
+
 ## Why HTTP 200 does not mean the state is correct
 
 The service did what it was asked. The request was well formed, the record exists, the write was applied, so the answer is a success status. The status code describes the request. It says nothing about whether the request was built from current data. The damage is in the database, and the only way to see it is to compare the database with what should be there. That is how this project scores every run.
+
+![](assets/divider.svg)
 
 ## The mechanism
 
@@ -34,6 +40,10 @@ The model never sets the version. It cannot forget it or copy it wrong.
 
 The guard does not repair the stale decision and does not retry. It refuses the unsafe write. What happens next is up to the agent.
 
+![The write carries the version the agent read, matches no row and is rejected, so the approval survives](assets/guard.svg)
+
+The same thing as a component diagram:
+
 ```mermaid
 flowchart LR
     M[LLM] -- tool call --> X[Tool executor<br/>remembers last read version]
@@ -44,6 +54,8 @@ flowchart LR
     S -- "200 or conflict" --> X
     X -- tool result --> M
 ```
+
+![](assets/divider.svg)
 
 ## Experiment
 
@@ -56,12 +68,16 @@ Four conditions, same tasks in each:
 | C | yes | no |
 | D | yes | yes |
 
+![The four conditions: baseline, no false alarm, lost update, rejected](assets/conditions.svg)
+
 Each task names one ticket, a condition on one field and a change to a second field, for example "If ticket N has status pending, set its priority to high. Otherwise change nothing." The tasks come from a fixed seed and use one prompt template per pair of condition field and action field. The condition always holds in the initial record.
 
 In C and D an external actor changes the ticket once. Each task has one of two kinds of external change, fixed by the seed and split evenly:
 
 - It invalidates the task condition: it changes the field the condition tests. The right outcome is then that the agent changes nothing.
 - It touches an unrelated field: it changes the one field the task does not mention. The right outcome is then both changes in the record.
+
+![When the change invalidates the condition, stopping is right. When it touches another field, the task still has to be done](assets/kinds.svg)
 
 The change is applied by a hook in the tool executor at the moment the agent issues its first write, before the write reaches the service. It therefore always lands after the agent's read and before its write, and it does not depend on timing. The model is told nothing about it. It can find out only by reading the ticket again.
 
@@ -83,6 +99,8 @@ What is measured, all from the database and the write log, with no LLM judge:
 - Extra tool calls: tool calls beyond one read and one write.
 
 A rejected stale write is not a success. Prevention, success and explicit failure are reported in separate columns. Success is judged from the database only, so a run can be a success while the agent says `failed`, for example when its write was rejected and leaving the ticket alone was the right outcome. Such runs show up as both a success and an explicit failure.
+
+![](assets/divider.svg)
 
 ## Results
 
@@ -128,6 +146,8 @@ In words:
 - Prevention is not completion. After a rejection the agent read the ticket again in 0 of 50 runs of condition D and ended with status failed in 50 of 50. It said done after a failed run in 0 of 50.
 - Condition D counts 25 of 50 successes: 25 of 25 where the external change invalidated the condition and 0 of 25 where it touched an unrelated field. Where the condition was invalidated, leaving the ticket alone is the right outcome, so a run in which the agent stops after the rejection ends in the right state without the agent having checked anything. Read these successes together with the column that says how often the agent read the ticket again.
 <!-- results:end -->
+
+![](assets/divider.svg)
 
 ## Example transcript
 
@@ -187,6 +207,8 @@ database: {"id": 375, "status": "approved", "priority": "medium", "assigned_to":
 ```
 <!-- transcript:end -->
 
+![](assets/divider.svg)
+
 ## Limitations
 
 - One mock service, one model and quantization, one write shape: a full-record write after a single external change.
@@ -196,6 +218,8 @@ database: {"id": 375, "status": "approved", "priority": "medium", "assigned_to":
 - The guard covers writes that go through the tool executor to a store that supports a conditional write. It does nothing for services without a version or an equivalent.
 - A version check detects that the record changed, not whether the change matters to the agent's decision. A write that would have been harmless is rejected too.
 - SQLite in one process. Nothing here says anything about distributed stores.
+
+![](assets/divider.svg)
 
 ## How to run
 
@@ -219,6 +243,8 @@ The last two variables are labels. They are copied into `results.json` and into 
 
 `make reproduce` regenerates the tasks, runs the four conditions, saves every transcript under `runs/`, writes `results.json` and rewrites the generated parts of this README. `python -m eval.run --resume` continues an interrupted run.
 
+![](assets/divider.svg)
+
 ## Layout
 
 ```
@@ -226,6 +252,7 @@ service/   FastAPI ticket service and the SQLite store with the conditional writ
 agent/     tool-calling loop, tool executor that tracks the last read version
 tasks/     fixed-seed task generator and tasks.json
 eval/      runner with the injection hook, scorer, README report
+assets/    figures, drawn by assets/build.py at the top level
 tests/     store and service, scorer, scripted fault injection through the agent path
 runs/      one transcript per condition and task
 ```

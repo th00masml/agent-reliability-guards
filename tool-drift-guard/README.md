@@ -40,6 +40,8 @@ GUARDED_TOOLS = {
 
 `expected` is computed from what the agent sent. `observed` is computed from what the service stored. The people check works by value: every email address in the call arguments has to show up in the stored record, and no others. The guard is never told what the service calls the field, so it has no correct name to leak.
 
+![The guard collects the people in the call arguments and the people in the stored record and compares the two sets](assets/compare.svg)
+
 On a mismatch the agent gets this in place of the success receipt:
 
 ```json
@@ -51,6 +53,8 @@ On a mismatch the agent gets this in place of the success receipt:
 A run cannot end as `done` while a postcondition is failing. The loop rejects that final answer and, if the agent keeps insisting, records the run as `failed`.
 
 The agent also has a read-only `get_event` tool. It is the only way the agent can find out what the service stores now, so it is the only path to recovery. The guard does not help with that part.
+
+![After the guard fires the agent gets a diff, the run ends as failed and the wrong event stays in the service](assets/aftermath.svg)
 
 ![](assets/divider.svg)
 
