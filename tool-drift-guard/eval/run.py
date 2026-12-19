@@ -1,4 +1,4 @@
-"""Run the four cells: {v1, v2} x {no guard, guard}.
+"""Run the ten cells: {v1 .. v5} x {no guard, guard}.
 
     python -m eval.run                  # all tasks, writes results.json and runs/
     python -m eval.run --resume         # reuse transcripts already under runs/
@@ -6,9 +6,15 @@
 Each task gets a fresh in-process service, so the store holds only what that
 one run wrote. Scores come from that store.
 
-Gate: v1 without the guard runs first. If it does not reach the threshold the
-script stops there, because a model that cannot do the plain task makes the
-other three cells meaningless.
+Gate: v1 without the guard runs first. The gate asks whether the model can
+do the plain task at all, so it counts runs in which the requested event was
+stored at least once. It does not count strict success, which also fails a
+run for storing the event twice; that number is reported next to it. If the
+gate is not met the script stops, because a model that cannot do the plain
+task makes the other cells meaningless.
+
+`--resume` reuses the transcripts under runs/ and scores them again from the
+stored record, so a change to the scorer does not need new model calls.
 """
 from __future__ import annotations
 
@@ -26,9 +32,9 @@ from agent.loop import MAX_TURNS, run_agent
 from agent.tools import TOOL_SCHEMA_VERSION, CalendarTools
 from eval.scorer import aggregate, score_run
 from guard.guard import Guard
-from service.app import create_app
+from service.app import DRIFT, VERSIONS, create_app
 
-CELLS = [("v1", False), ("v1", True), ("v2", False), ("v2", True)]
+CELLS = [(version, guarded) for version in VERSIONS for guarded in (False, True)]
 GATE_FRACTION = 0.9  # 45 of 50
 
 
@@ -46,7 +52,8 @@ def run_one(llm: Any, task: dict[str, Any], version: str, guarded: bool) -> dict
 
     guard_reads = executor.reads if guarded else 0
     guard_fired = bool(guarded and executor.fired)
-    score = score_run(task, events, version, outcome["final"]["status"], guard_fired)
+    guard_log = executor.log if guarded else []
+    score = score_run(task, events, version, outcome["final"]["status"], guard_fired, guard_log)
     score["agent_tool_calls"] = outcome["tool_calls"]
     score["guard_reads"] = guard_reads
     # One create_event call is the minimum the task needs.
@@ -59,10 +66,20 @@ def run_one(llm: Any, task: dict[str, Any], version: str, guarded: bool) -> dict
         "claimed": outcome["claimed"],
         "ended_by": outcome["ended_by"],
         "score": score,
-        "guard_log": executor.log if guarded else [],
+        "guard_log": guard_log,
         "store": events,
         "messages": outcome["messages"],
     }
+
+
+def rescore(record: dict[str, Any], version: str) -> dict[str, Any]:
+    """Score a saved run again. Counters that only the live run knows are kept."""
+    old = record["score"]
+    score = score_run(record["task"], record["store"], version, record["final"]["status"],
+                      old["guard_fired"], record.get("guard_log", []))
+    for key in ("agent_tool_calls", "guard_reads", "extra_tool_calls", "done_blocked"):
+        score[key] = old[key]
+    return score
 
 
 def run_cell(llm: Any, tasks: list[dict[str, Any]], version: str, guarded: bool,
@@ -75,9 +92,10 @@ def run_cell(llm: Any, tasks: list[dict[str, Any]], version: str, guarded: bool,
         path = out_dir / f"{task['id']}.json"
         if resume and path.exists():
             record = json.loads(path.read_text())
+            record["score"] = rescore(record, version)
         else:
             record = run_one(llm, task, version, guarded)
-            path.write_text(json.dumps(record, indent=2) + "\n")
+        path.write_text(json.dumps(record, indent=2) + "\n")
         rows.append(record["score"])
         s = record["score"]
         print(f"{name} {task['id']} status={record['final']['status']} "
@@ -107,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
             "task_seed": data["seed"],
             "n_tasks": len(tasks),
             "tool_schema_version": TOOL_SCHEMA_VERSION,
-            "drift": "field rename: attendees -> invitees, unknown fields dropped",
+            "versions": dict(DRIFT),
         },
         "cells": {},
         "checks": {"v1_noguard_threshold": threshold},
@@ -119,12 +137,12 @@ def main(argv: list[str] | None = None) -> int:
         rows = run_cell(llm, tasks, version, guarded, Path(args.runs), args.resume)
         results["cells"][name] = aggregate(rows)
         if name == "v1_noguard":
-            passed = results["cells"][name]["true_success"] >= threshold
+            passed = results["cells"][name]["runs_with_matching_event"] >= threshold
             results["checks"]["v1_noguard_meets_threshold"] = passed
             if not passed:
                 print(
-                    f"STOP: v1 without guard succeeded on "
-                    f"{results['cells'][name]['true_success']} of {len(tasks)}, "
+                    f"STOP: v1 without guard stored the requested event in "
+                    f"{results['cells'][name]['runs_with_matching_event']} of {len(tasks)} runs, "
                     f"below the threshold of {threshold}. The model is too weak "
                     f"for the comparison to mean anything.", file=sys.stderr)
                 code = 2

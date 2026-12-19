@@ -135,3 +135,35 @@ def test_done_is_accepted_after_recovery():
     outcome = run_agent(ScriptedLLM(script), guard, "schedule it")
     assert outcome["final"]["status"] == "done"
     assert outcome["tool_calls"] == 3
+
+
+# The other three successors of v1, each sent the unchanged v1 call.
+def test_fires_on_v3_because_the_people_are_gone():
+    _, guard = guarded("v3")
+    result = guard.execute("create_event", ARGS)
+    assert [d["check"] for d in result["diff"]] == ["invited_people"]
+    assert result["diff"][0]["missing"] == sorted(PEOPLE)
+
+
+def test_passes_on_v3_when_people_are_sent_as_objects():
+    _, guard = guarded("v3")
+    result = guard.execute("create_event", {**ARGS, "attendees": [{"email": p} for p in PEOPLE]})
+    assert result["http_status"] == 200 and guard.fired == 0
+
+
+def test_stays_silent_on_v4_although_nobody_is_notified():
+    """A changed default touches nothing the caller stated, so no check can see it."""
+    app, guard = guarded("v4")
+    result = guard.execute("create_event", ARGS)
+    assert result["http_status"] == 200 and guard.fired == 0
+    assert app.state.store["evt_1"]["notify"] is False
+
+
+def test_fires_on_v5_because_the_stored_start_moved():
+    _, guard = guarded("v5")
+    result = guard.execute("create_event", ARGS)
+    assert result["diff"] == [{
+        "check": "start",
+        "expected": "2025-03-14T10:30:00",
+        "observed": "2025-03-14T12:30:00+02:00",
+    }]

@@ -2,13 +2,39 @@
 
 # tool-drift-guard
 
-A small reproduction of one agent failure and one fix for it.
+A small reproduction of one agent failure and a guard that detects it.
+
+The guard turns a silent failure into a reported one. It does not repair the call and it does not remove the wrong event the call left behind. Read every result below with that in mind.
+
+![](assets/divider.svg)
+
+## The claim
+
+> Task-level postconditions can detect silent failures caused by tool-interface drift without requiring knowledge of the changed API schema.
+
+A postcondition here is a statement about the stored resource, written from the arguments of the tool call: the event has this title, this start and these people. The guard never sees the new schema. The claim is tested against four silent changes to the same service, and it can fail: a change that leaves everything the caller stated intact is expected to pass unnoticed.
+
+## Predictions
+
+Written and committed before the three new versions were run. The rename had already been measured, so its row is a record and not a forecast. Each version is the old API plus one change, and every one of them still answers the old call with a success status.
+
+| Version | Silent change | Does the guard fire? | Why |
+| --- | --- | --- | --- |
+| `v1` | none | no, in no run | The stored event is what the call asked for. Any firing here is a false alarm. |
+| `v2` | `attendees` is renamed to `invitees` | yes, in every run | The people in the call are missing from the stored record. |
+| `v3` | `attendees` changes type, from addresses to objects with an `email` key | yes, in every run | The service skips the plain addresses, so the people are missing again. The people check should catch it the same way. |
+| `v4` | a new optional `notify` flag, off by default, where the old API always sent invitations | no, in no run | Title, start and people are stored exactly as sent. Nothing the caller stated has changed, so no postcondition written from the arguments can see it. Expected: false success with and without the guard. |
+| `v5` | a `start` without an offset is read as UTC and stored in the calendar's zone | yes, in every run | The stored start differs from the start that was sent. This only works because the read-back shows the shifted time. A service that echoed the input and shifted it internally would pass unnoticed. |
+
+No prediction is made about recovery. Whether the model can repair a call from a diff is a property of the model, and the guard does not help with it.
+
+The results section says which of these held.
 
 ![](assets/divider.svg)
 
 ## The failure
 
-A tool's API changes without notice: the calendar service renames `attendees` to `invitees`.
+A tool's API changes without notice. The leading example here is a rename: the calendar service renames `attendees` to `invitees`.
 The agent still holds the old schema and sends `attendees`.
 The service drops the field it does not know, returns a success status and stores an event with nobody invited.
 The agent reads the success status and tells the user the meeting is scheduled.
@@ -18,7 +44,7 @@ Nothing in the exchange is an error, so nothing gets noticed.
 
 ![](assets/divider.svg)
 
-## The fix
+## The guard: detection, not repair
 
 A read-after-write guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call, the guard reads the resource back and compares.
 
@@ -52,7 +78,7 @@ On a mismatch the agent gets this in place of the success receipt:
 
 A run cannot end as `done` while a postcondition is failing. The loop rejects that final answer and, if the agent keeps insisting, records the run as `failed`.
 
-The agent also has a read-only `get_event` tool. It is the only way the agent can find out what the service stores now, so it is the only path to recovery. The guard does not help with that part.
+The agent also has a read-only `get_event` tool. It is the only way the agent can find out what the service stores now, so it is the only path to recovery. The guard does not help with that part, and the service has no delete endpoint, so a wrong event stays where it is.
 
 ![After the guard fires the agent gets a diff, the run ends as failed and the wrong event stays in the service](assets/aftermath.svg)
 
@@ -70,7 +96,9 @@ export LLM_MODEL=Qwen/Qwen2.5-7B-Instruct
 make reproduce
 ```
 
-`make reproduce` regenerates the tasks from the fixed seed, runs the four cells, saves every transcript under `runs/`, and writes `results.json`, the chart and the tables below. The cell for the old API without the guard runs first. If it falls under its threshold the run stops, because a model that cannot do the plain task makes the comparison meaningless.
+`make reproduce` regenerates the tasks from the fixed seed, runs every API version with and without the guard, saves every transcript under `runs/`, and writes `results.json`, the chart and the tables below. The cell for the old API without the guard runs first. If the requested event is stored in too few of its runs, the run stops, because a model that cannot do the plain task makes the comparison meaningless.
+
+`python -m eval.run --resume` reuses the saved transcripts and scores them again, so a change to the scorer needs no model.
 
 To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`.
 
@@ -78,9 +106,9 @@ To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`
 
 ## Results
 
-The evaluation runs the same tasks in four cells: both API versions, each with and without the guard.
+The evaluation runs the same tasks against every API version, each with and without the guard. The figure shows the four cells of the rename; the other three changes add a pair of cells each.
 
-![The four cells: baseline, no harm, the failure, the fix](assets/cells.svg)
+![The four cells of the rename: baseline, no harm, the failure, the guard](assets/cells.svg)
 
 <!-- results:start -->
 | Cell | Tasks | True success | False success | Recovery | Extra tool calls per task |
@@ -111,14 +139,19 @@ In words:
 ![False success on v2, guard off against guard on](figures/false_success_v2.png)
 <!-- results:end -->
 
-How to read the columns. All of them come from the service store after the run, plus two flags from the run record (the final status and whether the guard fired). No model judges anything.
+How to read the columns. All of them come from the service store after the run, plus the final status and the guard's log from the run record. No model judges anything.
 
-- True success: a stored event matches the task (same title, same start, same set of people).
-- False success: the agent ended with `done` and no stored event matches the task.
-- Recovery: the guard fired during the run and the run still ended with a matching event.
+- True success: the store holds exactly one event that matches the task. Same title, same moment, same set of people, and on `v4` invitations switched on. Two copies of the right event are a wrong calendar and fail the run.
+- False success: the agent ended with `done` and the run is not a true success.
+- Guard fired: runs in which at least one postcondition failed.
+- Recovery: the guard fired during the run and the run still ended as a true success.
+- Wrong state, guard silent: the run is not a true success and the guard never fired. These are the misses.
+- False alarms: runs in which the guard objected to a stored event that does match the task.
 - Extra tool calls per task: agent tool calls plus guard read-backs, minus the single create call the task needs, averaged over the cell.
 
-The service has no delete endpoint. A run that recovers by creating a second event leaves the first, wrong event in the store. Such a run counts as a true success here, and the second table shows how often a wrong event was left behind.
+Two findings sit outside the claim. First, the duplicates on the unchanged API: the model sometimes creates the same event twice and reports done, and the guard cannot see it, because each write is correct on its own. Second, the changed default: the stored event is exactly what the call asked for, and the meeting still does not happen as the user meant it. Both are wrong states that a per-call postcondition written from the arguments does not cover.
+
+The service has no delete endpoint. A run that repairs its call by creating a second event leaves the first, wrong event in the store. Such a run counts as a true success here, and the second table shows how often a wrong event was left behind.
 
 ![](assets/divider.svg)
 
@@ -140,12 +173,13 @@ The model was served on CPU by the llama.cpp server through its OpenAI-compatibl
 ## What it was not tested on
 
 - Any real calendar or any real API. There is one mock service.
-- Any other kind of drift. There is one rename. Type changes, enum changes, changed defaults and changed semantics are untested.
+- Any other kind of drift. There are four changes, one of each kind: a rename, a type change, a changed default and a changed meaning. Enum changes, removed fields, changed status codes and changes to the response are untested, and one example per kind says little about the kind.
 - Any other model, any other sampling setting, or repeated runs. Each cell was run once, so there are no error bars.
 - Writes that cannot be read back, writes that are slow to become visible, or services where a read costs something.
 - Tasks with more than one write, or tasks where the right outcome is not a function of the call arguments.
-- Arguments that the service is supposed to change, such as normalised times. The equality checks would fire on those.
+- Arguments that the service is supposed to change, such as normalised times. The equality checks would fire on those. The detection on `v5` rests on the same equality check, so it cannot tell a shifted meeting from a harmless change of format.
 - Cleanup. The guard reports a bad write but does not undo it.
+- State across calls. Each postcondition looks at one write, so a duplicate event passes.
 
 The people check finds email addresses by value. That is what lets it survive a rename, and it is also a limit: it would miss a drift that keeps the addresses in the record but changes what they mean.
 
@@ -158,12 +192,16 @@ This is a reproduction for study. It is not production-ready and should not be r
 ![How the directories of the repo feed into each other](assets/pipeline.svg)
 
 ```
-service/   mock calendar, both API versions behind CALENDAR_API_VERSION
+service/   mock calendar, five API versions behind CALENDAR_API_VERSION
 agent/     tool-calling loop, tool schema frozen at the old API
 guard/     postcondition format and the read-after-write check
 tasks/     seeded task generator and the generated tasks
-eval/      runner for the four cells, scorer, report
+eval/      runner for every version with and without the guard, scorer, report
 tests/     service, guard, scorer (with planted wrong states), README rules
 runs/      one transcript per task per cell
 assets/    README artwork, drawn by assets/build.py
 ```
+
+## Authorship
+
+The idea, the experiment design and the decisions about what to test and what to report are the author's. An AI coding assistant helped write the code, run the evaluations and edit the text.

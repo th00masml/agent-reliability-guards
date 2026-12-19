@@ -15,7 +15,7 @@ def prose():
     text = re.sub(r"<!-- (\w+):start -->.*?<!-- \1:end -->", "", text, flags=re.S)
     text = re.sub(r"```.*?```", "", text, flags=re.S)
     text = re.sub(r"`[^`]*`", "", text)
-    return re.sub(r"\bv[12]\b", "", text)
+    return re.sub(r"\bv[1-5]\b", "", text)
 
 
 def test_no_hand_written_numbers():
