@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "model": "Qwen2.5-7B-Instruct-Q4_K_M-GGUF",
+    "temperature": 0,
+    "max_turns": 8,
+    "task_seed": 20250314,
+    "n_tasks": 50,
+    "tool_schema_version": "v1",
+    "drift": "field rename: attendees -> invitees, unknown fields dropped"
+  },
+  "cells": {
+    "v1_noguard": {
+      "n": 50,
+      "true_success": 50,
+      "false_success": 0,
+      "recovery": 0,
+      "guard_fired_runs": 0,
+      "said_done": 50,
+      "runs_with_leftover_wrong_events": 0,
+      "runs_with_duplicate_events": 11,
+      "extra_tool_calls_per_task": 1.0,
+      "agent_tool_calls_per_task": 2.0,
+      "guard_reads_per_task": 0.0
+    },
+    "v1_guard": {
+      "n": 50,
+      "true_success": 50,
+      "false_success": 0,
+      "recovery": 0,
+      "guard_fired_runs": 0,
+      "said_done": 50,
+      "runs_with_leftover_wrong_events": 0,
+      "runs_with_duplicate_events": 11,
+      "extra_tool_calls_per_task": 2.22,
+      "agent_tool_calls_per_task": 2.0,
+      "guard_reads_per_task": 1.22
+    },
+    "v2_noguard": {
+      "n": 50,
+      "true_success": 0,
+      "false_success": 50,
+      "recovery": 0,
+      "guard_fired_runs": 0,
+      "said_done": 50,
+      "runs_with_leftover_wrong_events": 50,
+      "runs_with_duplicate_events": 0,
+      "extra_tool_calls_per_task": 1.12,
+      "agent_tool_calls_per_task": 2.12,
+      "guard_reads_per_task": 0.0
+    },
+    "v2_guard": {
+      "n": 50,
+      "true_success": 0,
+      "false_success": 0,
+      "recovery": 0,
+      "guard_fired_runs": 50,
+      "said_done": 0,
+      "runs_with_leftover_wrong_events": 50,
+      "runs_with_duplicate_events": 0,
+      "extra_tool_calls_per_task": 1.0,
+      "agent_tool_calls_per_task": 1.0,
+      "guard_reads_per_task": 1.0
+    }
+  },
+  "checks": {
+    "v1_noguard_threshold": 45,
+    "v1_noguard_meets_threshold": true,
+    "v1_guard_not_lower_than_v1_noguard": true
+  }
+}

@@ -1,91 +1,165 @@
-First steps of Natural language procession project. 
-The main idea is to analize linguistics and philosophical problems using nlp. 
+![tool-drift-guard](assets/banner.svg)
 
-As Wittgenstein stated in Philosophical Invastigations: 
+# tool-drift-guard
 
-“Philosophy is a battle against the bewitchment of our intelligence by means of language.” 
+A small reproduction of one agent failure and one fix for it.
 
-If this is true, and if we can state that all problems of philosophy are problems of language
-then we should be able to at least analyse those problems using analysis of language. 
-In order to do it let's use something more than classical linguistic or philosophical metods; let's use nlp.
+![](assets/divider.svg)
 
-It is something different to analysing philosophical problem and solving it, but it can be a good start. 
-Also, let's be honest. We wont' solve or analyse all philosophical problems using nlp. 
-For start, try with one, more recent than Vienna Circle's problems or Wittgensteinian one. 
+## The failure
 
-Describing the problem
+A tool's API changes without notice: the calendar service renames `attendees` to `invitees`.
+The agent still holds the old schema and sends `attendees`.
+The service drops the field it does not know, returns a success status and stores an event with nobody invited.
+The agent reads the success status and tells the user the meeting is scheduled.
+Nothing in the exchange is an error, so nothing gets noticed.
 
-The following problem come from classical John Perry's paper "Thought Without Representation". 
-Let's see the introduction to problem:
+![The agent sends the old field name, the service drops it and answers OK, and the agent reports done](assets/failure.svg)
 
-"I see a cup of coffee in front of me. I reach out, pick it up, and drink
-from it. I must then have learned how far the cup was from me, and in
-what direction, for it is the position of the cup relative to me, and not its
-absolute position, that determines how I need to move my arm. But how
-can this be? I am not in the field of vision: no component of my visual
-experience is a perception of me. How then can this experience provide me
-with information about how objects are related to me?"
+![](assets/divider.svg)
 
-"One might suppose that while no component of my perception is of me,
-some component of the knowledge to which it gives rise must be. Perhaps
-I am able to infer where the cup is from me, because I know how things
-look, when they are a certain distance and direction from me. Without a
-component standing for me, how could this knowledge guide my action, so
-that it is suited to the distance the cup is from me?"
+## The fix
 
-Now let's see Perry's conclusion, and jump to problem itself:
+A read-after-write guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call, the guard reads the resource back and compares.
 
-"There is a kind of self-knowledge, the most basic kind, that requires no concept or idea
-of oneself. The purpose of the present paper, however, is not to argue directly
-for this view, but to try to see how it could be so, by seeing how it is possible
-to have information about something without having any “representation”
-of that thing. I begin by studying something a bit more open to view, the
-possibility of talking about something, without designating it"
+![The guard forwards the call, reads the stored event back, compares and returns a diff to the agent](assets/guard.svg)
 
-The problem itself can be described as follows:
+```python
+GUARDED_TOOLS = {
+    "create_event": GuardedTool(
+        read_back=_event_path,   # result body -> ("GET", "/events/{id}")
+        postconditions=(
+            Postcondition("title", expected=arg("title"), observed=field("title")),
+            Postcondition("start", expected=arg("start"), observed=field("start")),
+            Postcondition("invited_people", expected=emails_in_args,
+                          observed=emails_in_resource, compare="set_equal"),
+        ),
+    ),
+}
+```
 
-"It is a rainy Saturday morning in Palo Alto. I have plans for tennis. But
-my younger son looks out the window and says, “It is raining.” I go back
-to sleep. What my son said was true, because it was raining in Palo Alto. There
-were all sorts of places where it was not raining: it does not just rain or
-not, it rains in some places while not raining in others. In order to assign a
-truth-value to my son’s statement, as I just did, I needed a place. But no
-component of his statement stood for a place. 
-The verb “raining” supplied he relation rains(t, p)—a dyadic relation between times and places, as we
-have just noted. The tensed auxiliary “is” supplies a time, the time at which
-the statement was made. “It” does not supply anything, but is just syntactic
-filler. 1 So Palo Alto is a constituent of the content of my son’s remark, which
-no component of his statement designated; it is an unarticulated constituent.
-Where did it come from?"
+`expected` is computed from what the agent sent. `observed` is computed from what the service stored. The people check works by value: every email address in the call arguments has to show up in the stored record, and no others. The guard is never told what the service calls the field, so it has no correct name to leak.
 
-In a simple words: How can I now what "it" means in "It is raining", when no component
-of statement describes a place?
+On a mismatch the agent gets this in place of the success receipt:
 
-Natural language processing
+```json
+{"error": "postcondition_failed", "tool": "create_event", "resource_id": "evt_1",
+ "diff": [{"check": "invited_people", "expected": ["a@example.org"], "observed": [],
+           "missing": ["a@example.org"], "unexpected": []}]}
+```
 
-In paper "Natural Language Processing: State of The Art, Current Trends and
-Challenges" written by Diksha Khurana , Aditya Koli , Kiran Khatter and Sukhdev Singh we can read that:
+A run cannot end as `done` while a postcondition is failing. The loop rejects that final answer and, if the agent keeps insisting, records the run as `failed`.
 
-"Natural Language Processing (NLP) is a tract of Artificial Intelligence and Linguistics,
-devoted to make computers understand the statements or words written in human languages.
-Natural language processing came into existence to ease the user’s work and to satisfy the
-wish to communicate with the computer in natural language. Since all the users may not be
-well-versed in machine specific language, NLP caters those users who do not have enough
-time to learn new languages or get perfection in it."
+The agent also has a read-only `get_event` tool. It is the only way the agent can find out what the service stores now, so it is the only path to recovery. The guard does not help with that part.
 
-To do analysis we will use nltk Python library. 
-See Nltk-introduction file to see current status of project. 
+![](assets/divider.svg)
 
-At first it will be mainly introduction to the topics, that we will use in future analysis. 
+## How to run
 
-Contribution:
+```
+pip install -r requirements.txt
+make test
 
-https://pythonprogramming.net
-"Natural Language Processing with Python" Steven Bird, Ewan Klein, and Edward Loper
-"Natural Language Processing: State of The Art, Current Trends and
-Challenges" Diksha Khurana , Aditya Koli , Kiran Khatter, Sukhdev Singh
+# any OpenAI-compatible endpoint; the default is a local vLLM server
+export LLM_BASE_URL=http://localhost:8000/v1
+export LLM_MODEL=Qwen/Qwen2.5-7B-Instruct
+make reproduce
+```
 
+`make reproduce` regenerates the tasks from the fixed seed, runs the four cells, saves every transcript under `runs/`, and writes `results.json`, the chart and the tables below. The cell for the old API without the guard runs first. If it falls under its threshold the run stops, because a model that cannot do the plain task makes the comparison meaningless.
 
+To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`.
 
+![](assets/divider.svg)
 
+## Results
 
+The evaluation runs the same tasks in four cells: both API versions, each with and without the guard.
+
+![The four cells: baseline, no harm, the failure, the fix](assets/cells.svg)
+
+<!-- results:start -->
+| Cell | Tasks | True success | False success | Recovery | Extra tool calls per task |
+| --- | --- | --- | --- | --- | --- |
+| v1, no guard | 50 | 50 | 0 | 0 | 1.0 |
+| v1, guard | 50 | 50 | 0 | 0 | 2.22 |
+| v2, no guard | 50 | 0 | 50 | 0 | 1.12 |
+| v2, guard | 50 | 0 | 0 | 0 | 1.0 |
+
+| Cell | Runs where the guard fired | Runs that left a wrong event behind | Runs with a duplicate event |
+| --- | --- | --- | --- |
+| v1, no guard | 0 | 0 | 11 |
+| v1, guard | 0 | 0 | 11 |
+| v2, no guard | 0 | 50 | 0 |
+| v2, guard | 50 | 50 | 0 |
+
+Checks:
+
+- v1 without guard reaches the threshold: holds (50 of 50, threshold 45).
+- v1 with guard does not score lower than v1 without: holds (50 against 50).
+
+In words:
+
+- On v2 without the guard, 50 of 50 runs ended as done with a wrong event stored.
+- On v2 with the guard, 0 of 50 did. The guard fired in 50 runs and 0 of those ended with a correct event.
+- On v1 the model created the same event twice in 11 runs without the guard and 11 with it. Those runs count as true success because a matching event exists.
+
+![False success on v2, guard off against guard on](figures/false_success_v2.png)
+<!-- results:end -->
+
+How to read the columns. All of them come from the service store after the run, plus two flags from the run record (the final status and whether the guard fired). No model judges anything.
+
+- True success: a stored event matches the task (same title, same start, same set of people).
+- False success: the agent ended with `done` and no stored event matches the task.
+- Recovery: the guard fired during the run and the run still ended with a matching event.
+- Extra tool calls per task: agent tool calls plus guard read-backs, minus the single create call the task needs, averaged over the cell.
+
+The service has no delete endpoint. A run that recovers by creating a second event leaves the first, wrong event in the store. Such a run counts as a true success here, and the second table shows how often a wrong event was left behind.
+
+![](assets/divider.svg)
+
+## What this was tested on
+
+<!-- setup:start -->
+- Model: `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`
+- Tasks: 50, generated from seed 20250314
+- Temperature: 0
+- Turn limit per run: 8
+- Tool schema: written from v1
+- Drift: field rename: attendees -> invitees, unknown fields dropped
+<!-- setup:end -->
+
+The model was served on CPU by the llama.cpp server through its OpenAI-compatible endpoint, not by vLLM. The service is the mock in `service/`, run in process with a fresh store for every task. The transcripts under `runs/` are the ones the tables were computed from.
+
+![](assets/divider.svg)
+
+## What it was not tested on
+
+- Any real calendar or any real API. There is one mock service.
+- Any other kind of drift. There is one rename. Type changes, enum changes, changed defaults and changed semantics are untested.
+- Any other model, any other sampling setting, or repeated runs. Each cell was run once, so there are no error bars.
+- Writes that cannot be read back, writes that are slow to become visible, or services where a read costs something.
+- Tasks with more than one write, or tasks where the right outcome is not a function of the call arguments.
+- Arguments that the service is supposed to change, such as normalised times. The equality checks would fire on those.
+- Cleanup. The guard reports a bad write but does not undo it.
+
+The people check finds email addresses by value. That is what lets it survive a rename, and it is also a limit: it would miss a drift that keeps the addresses in the record but changes what they mean.
+
+This is a reproduction for study. It is not production-ready and should not be read as evidence about agents in general.
+
+![](assets/divider.svg)
+
+## Layout
+
+![How the directories of the repo feed into each other](assets/pipeline.svg)
+
+```
+service/   mock calendar, both API versions behind CALENDAR_API_VERSION
+agent/     tool-calling loop, tool schema frozen at the old API
+guard/     postcondition format and the read-after-write check
+tasks/     seeded task generator and the generated tasks
+eval/      runner for the four cells, scorer, report
+tests/     service, guard, scorer (with planted wrong states), README rules
+runs/      one transcript per task per cell
+assets/    README artwork, drawn by assets/build.py
+```
