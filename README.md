@@ -1,0 +1,106 @@
+# tool-drift-guard
+
+A small reproduction of one agent failure and one fix for it.
+
+## The failure
+
+A tool's API changes without notice: the calendar service renames `attendees` to `invitees`.
+The agent still holds the old schema and sends `attendees`.
+The service drops the field it does not know, returns a success status and stores an event with nobody invited.
+The agent reads the success status and tells the user the meeting is scheduled.
+Nothing in the exchange is an error, so nothing gets noticed.
+
+## The fix
+
+A read-after-write guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call, the guard reads the resource back and compares.
+
+```python
+GUARDED_TOOLS = {
+    "create_event": GuardedTool(
+        read_back=_event_path,   # result body -> ("GET", "/events/{id}")
+        postconditions=(
+            Postcondition("title", expected=arg("title"), observed=field("title")),
+            Postcondition("start", expected=arg("start"), observed=field("start")),
+            Postcondition("invited_people", expected=emails_in_args,
+                          observed=emails_in_resource, compare="set_equal"),
+        ),
+    ),
+}
+```
+
+`expected` is computed from what the agent sent. `observed` is computed from what the service stored. The people check works by value: every email address in the call arguments has to show up in the stored record, and no others. The guard is never told what the service calls the field, so it has no correct name to leak.
+
+On a mismatch the agent gets this in place of the success receipt:
+
+```json
+{"error": "postcondition_failed", "tool": "create_event", "resource_id": "evt_1",
+ "diff": [{"check": "invited_people", "expected": ["a@example.org"], "observed": [],
+           "missing": ["a@example.org"], "unexpected": []}]}
+```
+
+A run cannot end as `done` while a postcondition is failing. The loop rejects that final answer and, if the agent keeps insisting, records the run as `failed`.
+
+The agent also has a read-only `get_event` tool. It is the only way the agent can find out what the service stores now, so it is the only path to recovery. The guard does not help with that part.
+
+## How to run
+
+```
+pip install -r requirements.txt
+make test
+
+# any OpenAI-compatible endpoint; the default is a local vLLM server
+export LLM_BASE_URL=http://localhost:8000/v1
+export LLM_MODEL=Qwen/Qwen2.5-7B-Instruct
+make reproduce
+```
+
+`make reproduce` regenerates the tasks from the fixed seed, runs the four cells, saves every transcript under `runs/`, and writes `results.json`, the chart and the tables below. The cell for the old API without the guard runs first. If it falls under its threshold the run stops, because a model that cannot do the plain task makes the comparison meaningless.
+
+To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`.
+
+## Results
+
+<!-- results:start -->
+<!-- results:end -->
+
+How to read the columns. All of them come from the service store after the run, plus two flags from the run record (the final status and whether the guard fired). No model judges anything.
+
+- True success: a stored event matches the task (same title, same start, same set of people).
+- False success: the agent ended with `done` and no stored event matches the task.
+- Recovery: the guard fired during the run and the run still ended with a matching event.
+- Extra tool calls per task: agent tool calls plus guard read-backs, minus the single create call the task needs, averaged over the cell.
+
+The service has no delete endpoint. A run that recovers by creating a second event leaves the first, wrong event in the store. Such a run counts as a true success here, and the second table shows how often a wrong event was left behind.
+
+## What this was tested on
+
+<!-- setup:start -->
+<!-- setup:end -->
+
+The model was served on CPU by the llama.cpp server through its OpenAI-compatible endpoint, not by vLLM. The service is the mock in `service/`, run in process with a fresh store for every task. The transcripts under `runs/` are the ones the tables were computed from.
+
+## What it was not tested on
+
+- Any real calendar or any real API. There is one mock service.
+- Any other kind of drift. There is one rename. Type changes, enum changes, changed defaults and changed semantics are untested.
+- Any other model, any other sampling setting, or repeated runs. Each cell was run once, so there are no error bars.
+- Writes that cannot be read back, writes that are slow to become visible, or services where a read costs something.
+- Tasks with more than one write, or tasks where the right outcome is not a function of the call arguments.
+- Arguments that the service is supposed to change, such as normalised times. The equality checks would fire on those.
+- Cleanup. The guard reports a bad write but does not undo it.
+
+The people check finds email addresses by value. That is what lets it survive a rename, and it is also a limit: it would miss a drift that keeps the addresses in the record but changes what they mean.
+
+This is a reproduction for study. It is not production-ready and should not be read as evidence about agents in general.
+
+## Layout
+
+```
+service/   mock calendar, both API versions behind CALENDAR_API_VERSION
+agent/     tool-calling loop, tool schema frozen at the old API
+guard/     postcondition format and the read-after-write check
+tasks/     seeded task generator and the generated tasks
+eval/      runner for the four cells, scorer, report
+tests/     service, guard, scorer (with planted wrong states), README rules
+runs/      one transcript per task per cell
+```
