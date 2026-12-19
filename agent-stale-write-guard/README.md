@@ -4,13 +4,15 @@ A small demonstration of one agent failure, the lost update, and one fix for it,
 
 ## The failure
 
-An agent reads a support ticket, decides what to change and writes the ticket back.
+An agent reads a support ticket, decides what to do from what it read and writes the ticket back.
 Its write replaces the whole record, so it sends back every field it read.
 Between the read and the write, someone else changes the ticket.
-The agent's write carries the old values of the fields it did not mean to touch, and the other change is gone.
+The agent's write is built from a record that no longer exists, and the other change is gone.
 The agent reports the task as done.
 
-Example: the ticket is `pending` with priority `low`. The agent is asked to raise the priority. It reads the ticket. A human approves the ticket. The agent writes `status: pending, priority: high`. The approval has been undone and nobody was told.
+Example: the task is "if the ticket is pending, set its priority to high". The agent reads `status: pending, priority: low`. A human approves the ticket. The agent writes `status: pending, priority: high`. The approval has been undone, the priority was raised on a ticket that was no longer pending, and nobody was told.
+
+The tasks here are all conditional on the ticket's state. So the problem is not only that a full-record write carries old fields. The decision itself was made on stale data, and a write that touched just one field would still act on a condition that stopped being true.
 
 ## Why HTTP 200 does not mean the state is correct
 
@@ -18,7 +20,7 @@ The service did what it was asked. The request was well formed, the record exist
 
 ## The mechanism
 
-Every ticket has a `version` that grows by one on each write. The tool executor remembers the version the agent saw in its last read. With the guard on, the executor attaches that number to the write as `expected_version`, and the store applies the write with one conditional statement:
+Every ticket has a `version` that grows by one on each write. The tool executor remembers the version the agent saw in its last read in the session. With the guard on, the executor attaches that number to the write as `expected_version`, and the store applies the write with one conditional statement:
 
 ```sql
 UPDATE tickets
@@ -54,22 +56,32 @@ Four conditions, same tasks in each:
 | C | yes | no |
 | D | yes | yes |
 
-Each task gives the agent one ticket and one field to change. In C and D an external actor changes a different field of the same ticket. That change is applied by a hook in the tool executor at the moment the agent issues its first write, before the write reaches the service. It therefore always lands after the agent's read and before its write, and it does not depend on timing. The model is told nothing about it. It can find out only by reading the ticket again.
+Each task names one ticket, a condition on one field and a change to a second field, for example "If ticket N has status pending, set its priority to high. Otherwise change nothing." The tasks come from a fixed seed and use one prompt template per pair of condition field and action field. The condition always holds in the initial record.
+
+In C and D an external actor changes the ticket once. Each task has one of two kinds of external change, fixed by the seed and split evenly:
+
+- It invalidates the task condition: it changes the field the condition tests. The right outcome is then that the agent changes nothing.
+- It touches an unrelated field: it changes the one field the task does not mention. The right outcome is then both changes in the record.
+
+The change is applied by a hook in the tool executor at the moment the agent issues its first write, before the write reaches the service. It therefore always lands after the agent's read and before its write, and it does not depend on timing. The model is told nothing about it. It can find out only by reading the ticket again.
 
 The agent is a real tool-calling model behind an OpenAI-compatible endpoint. Scripted model responses are used only in the tests. The loop executes one tool call per turn, so the model always sees a read before it writes.
 
 What is measured, all from the database and the write log, with no LLM judge:
 
-- Task completed: the final record equals the initial record plus the agent's change, plus the external change where there was one.
+- Success: the final record equals the expected record and the agent applied exactly the writes the task calls for. That is one applied write where the condition holds and none where the external change made it false. The expected record is the initial record, plus the external change if there was one, plus the task's change if the condition still holds after that.
+- Duplicate write: more than one applied write. It is a failure even if the record ends up right.
 - Lost update: the external change is not in the final record.
 - Stale write: a write whose last-read version differs from the version in the database at the moment of the write. Counted as accepted or rejected.
 - False conflict rejection: a write rejected with a conflict although it was not stale.
+- Acted on a condition that no longer held: a stale write was applied after the external change had made the task condition false.
 - Corruption prevented: a stale write was rejected and the external change is in the final record.
-- False success: the agent ended with `done` and the final record is not the expected one.
+- False success: the agent ended with `done` and the run was not a success.
 - Explicit failure: the agent ended with `failed`.
+- Write without a read: the agent issued a write for a ticket it had not read in the session. With the guard on such a write carries no version and is refused.
 - Extra tool calls: tool calls beyond one read and one write.
 
-A rejected stale write is not a completed task. Prevention, completion and explicit failure are reported in separate columns.
+A rejected stale write is not a success. Prevention, success and explicit failure are reported in separate columns. Success is judged from the database only, so a run can be a success while the agent says `failed`, for example when its write was rejected and leaving the ticket alone was the right outcome. Such runs show up as both a success and an explicit failure.
 
 ## Results
 
@@ -86,7 +98,7 @@ A rejected stale write is not a completed task. Prevention, completion and expli
 
 ## Limitations
 
-- One mock service, one model, one kind of conflict: a full-record write over a change to a different field.
+- One mock service, one model and quantization, one write shape: a full-record write after a single external change.
 - The model runs at temperature zero. The runs of one condition are repetitions of the same behaviour on different tickets, not independent trials, so the counts are not rates to generalise from.
 - The external change always arrives at the same point, right before the agent's first write. Other interleavings are not tested.
 - The guard only rejects. There is no merge, no retry policy and no conflict resolution. Whether the task still gets done after a rejection depends on the model.
@@ -107,8 +119,12 @@ make test
 export LLM_BASE_URL=http://localhost:8000/v1
 export LLM_MODEL=<model name>
 export LLM_API_KEY=EMPTY
+export LLM_QUANTIZATION="<quantization of the served weights>"
+export LLM_SERVER="<what serves the endpoint>"
 make reproduce
 ```
+
+The last two variables are labels. They are copied into `results.json` and into the results section below so the table names what produced it.
 
 `make reproduce` regenerates the tasks, runs the four conditions, saves every transcript under `runs/`, writes `results.json` and rewrites the generated parts of this README. `python -m eval.run --resume` continues an interrupted run.
 

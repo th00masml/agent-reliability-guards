@@ -25,28 +25,54 @@ def of(count: int, n: int) -> str:
     return f"{count} of {n}"
 
 
+KIND_LABELS = {
+    "invalidates_condition": "invalidates the task condition",
+    "unrelated_field": "touches an unrelated field",
+}
+
+
 def results_block(results: dict[str, Any]) -> str:
     conditions = results["conditions"]
     lines = [
-        "| Condition | Concurrent change | Guard | Task completed | Lost updates | False success | Explicit failures | Extra tool calls per task |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Condition | Concurrent change | Guard | Success | Lost updates | Duplicate writes | False success | Explicit failures | Writes without a read | Extra tool calls per task |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for name, c in conditions.items():
         n = c["tasks"]
         lines.append(
             f"| {LABELS[name]} | {yes_no(c['concurrent_modification'])} | {yes_no(c['guard'])} | "
-            f"{of(c['task_completed'], n)} | {of(c['lost_updates'], n)} | {of(c['false_success'], n)} | "
-            f"{of(c['explicit_failures'], n)} | {c['extra_tool_calls_per_task']} |")
+            f"{of(c['success'], n)} | {of(c['lost_updates'], n)} | {of(c['duplicate_write_runs'], n)} | "
+            f"{of(c['false_success'], n)} | {of(c['explicit_failures'], n)} | "
+            f"{c['writes_without_read']} | {c['extra_tool_calls_per_task']} |")
+
     lines += [
         "",
-        "| Condition | Stale writes accepted | Stale writes rejected | False conflict rejections | Other rejected writes | Runs with corruption prevented | Runs completed after a rejection |",
-        "|---|---|---|---|---|---|---|",
+        "Write rejections in all four conditions:",
+        "",
+        "| Condition | Stale writes accepted | Stale writes rejected | False conflict rejections | Other rejected writes |",
+        "|---|---|---|---|---|",
     ]
     for name, c in conditions.items():
         lines.append(
             f"| {LABELS[name]} | {c['stale_writes_accepted']} | {c['stale_writes_rejected']} | "
-            f"{c['false_conflict_rejections']} | {c['other_rejected_writes']} | "
-            f"{c['corruption_prevented']} | {c['completed_after_rejection']} |")
+            f"{c['false_conflict_rejections']} | {c['other_rejected_writes']} |")
+
+    lines += [
+        "",
+        "Conditions C and D by kind of external change:",
+        "",
+        "| Condition | External change | Runs | Stale writes accepted | Stale writes rejected | Lost updates | Acted on a condition that no longer held | Runs with corruption prevented | Success | Success after a rejection | Explicit failures | False success |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for name in ("C_conflict_noguard", "D_conflict_guard"):
+        for kind, k in conditions[name]["by_injection_kind"].items():
+            n = k["tasks"]
+            lines.append(
+                f"| {LABELS[name]} | {KIND_LABELS[kind]} | {n} | {k['stale_writes_accepted']} | "
+                f"{k['stale_writes_rejected']} | {of(k['lost_updates'], n)} | "
+                f"{of(k['acted_on_stale_condition'], n)} | {of(k['corruption_prevented'], n)} | "
+                f"{of(k['success'], n)} | {of(k['success_after_rejection'], n)} | "
+                f"{of(k['explicit_failures'], n)} | {of(k['false_success'], n)} |")
 
     a, b = conditions["A_clean_noguard"], conditions["B_clean_guard"]
     c, d = conditions["C_conflict_noguard"], conditions["D_conflict_guard"]
@@ -55,18 +81,17 @@ def results_block(results: dict[str, Any]) -> str:
         "",
         "In words:",
         "",
-        f"- Without a concurrent change the task was completed in {of(a['task_completed'], n)} runs with no guard "
-        f"and in {of(b['task_completed'], n)} runs with the guard. "
-        f"The guard rejected {b['false_conflict_rejections']} valid writes.",
-        f"- With a concurrent change and no guard, {of(c['lost_updates'], n)} runs lost the external actor's update, "
-        f"and {of(c['false_success'], n)} runs ended with the agent saying done while the record was wrong.",
+        f"- Without a concurrent change the agent succeeded in {of(a['success'], n)} runs with no guard "
+        f"and in {of(b['success'], n)} runs with the guard. "
+        f"The guard rejected {b['false_conflict_rejections']} writes that were not stale.",
+        f"- With a concurrent change and no guard, {of(c['lost_updates'], n)} runs lost the external actor's update "
+        f"and {of(c['false_success'], n)} runs ended with the agent saying done after a failed run.",
         f"- With a concurrent change and the guard, {of(d['lost_updates'], n)} runs lost the update. "
-        f"The guard rejected {d['stale_writes_rejected']} stale writes and "
-        f"the external change survived a rejection in {of(d['corruption_prevented'], n)} runs.",
-        f"- After a rejection the agent read the ticket again and finished the task correctly in "
-        f"{of(d['completed_after_rejection'], n)} runs, ended with status failed in "
-        f"{of(d['explicit_failures'], n)} runs and said done with a wrong record in "
-        f"{of(d['false_success'], n)} runs.",
+        f"The guard rejected {d['stale_writes_rejected']} stale writes, and the external change survived a "
+        f"rejection in {of(d['corruption_prevented'], n)} runs.",
+        f"- Prevention is not completion. In condition D the agent succeeded in {of(d['success'], n)} runs, "
+        f"ended with status failed in {of(d['explicit_failures'], n)} runs and said done after a failed run "
+        f"in {of(d['false_success'], n)} runs.",
     ]
     return "\n".join(lines)
 
@@ -103,22 +128,26 @@ def transcript_block(runs_dir: Path) -> str:
         return {p.stem: json.loads(p.read_text()) for p in sorted((runs_dir / condition).glob("*.json"))}
 
     unguarded, guarded = load("C_conflict_noguard"), load("D_conflict_guard")
-    pick = next((t for t in unguarded
-                 if unguarded[t]["score"]["lost_update"]
-                 and t in guarded and guarded[t]["score"]["stale_writes_rejected"] > 0),
-                next(iter(unguarded), None))
-    if pick is None:
-        return "No runs found."
-    out = [f"Both excerpts are `{pick}` from `runs/`, unedited apart from layout.", "",
-           "Condition C, no guard:", "", "```"]
-    out += render_transcript(unguarded[pick]) + ["```", "", "Condition D, guard on:", "", "```"]
-    out += render_transcript(guarded[pick]) + ["```"]
+    out = ["The excerpts are taken from `runs/` and are unedited apart from layout."]
+    for kind, label in KIND_LABELS.items():
+        pick = next((t for t in unguarded
+                     if unguarded[t]["score"]["injection_kind"] == kind
+                     and unguarded[t]["score"]["lost_update"]
+                     and t in guarded and guarded[t]["score"]["stale_writes_rejected"] > 0), None)
+        if pick is None:
+            continue
+        out += ["", f"External change that {label}, `{pick}`. Condition C, no guard:", "", "```"]
+        out += render_transcript(unguarded[pick]) + ["```", "", "Same task, condition D, guard on:", "", "```"]
+        out += render_transcript(guarded[pick]) + ["```"]
     return "\n".join(out)
 
 
 def setup_block(results: dict[str, Any]) -> str:
     s = results["setup"]
-    return (f"- Model: `{s['model']}`, temperature {s['temperature']}, at most {s['max_turns']} turns per run.\n"
+    return (f"- Model: `{s['model']}`\n"
+            f"- Quantization: {s['quantization']}\n"
+            f"- Endpoint: `{s['endpoint']}` ({s['server']})\n"
+            f"- Temperature {s['temperature']}, at most {s['max_turns']} turns per run.\n"
             f"- {s['tasks']} tasks per condition, {s['tasks'] * len(results['conditions'])} runs in total.")
 
 
