@@ -1,3 +1,5 @@
+![agent-reliability-guards](assets/banner.svg)
+
 # agent-reliability-guards
 
 Two small, reproducible demonstrations of how an LLM agent can report success while the state it was supposed to produce is wrong, and of a guard at the tool boundary for each. Every run is scored from the service's own state, with no LLM judge. Each demo is one mock service, one model and one kind of failure. Neither is ready for production use.
@@ -6,6 +8,8 @@ Two small, reproducible demonstrations of how an LLM agent can report success wh
 |---|---|---|
 | [tool-drift-guard](tool-drift-guard/) | A tool's API changes silently and drops a field the agent still sends | Read-after-write postconditions |
 | [agent-stale-write-guard](agent-stale-write-guard/) | The agent writes from a read that is no longer current and overwrites someone else's change | Atomic version check on write |
+
+![Tool calls pass through a guard to the service, and the scorer reads the stored state instead of trusting the agent's answer](assets/overview.svg)
 
 The two folders are independent. Each has its own code, tests, tasks, transcripts, `results.json`, README and Makefile.
 
@@ -18,6 +22,8 @@ A calendar service renames `attendees` to `invitees`. The agent still holds the 
 The guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call the guard reads the resource back and compares. On a mismatch it returns a structured error with a diff, and a run cannot end as done while a postcondition is failing. The postcondition on invited people compares values, so it does not need to know the new field name, and the diff does not reveal it.
 
 ![The agent sends the old field name, the service drops it and answers OK, and the agent reports done](tool-drift-guard/assets/failure.svg)
+
+![The guard forwards the call, reads the stored event back, compares and returns a diff to the agent](tool-drift-guard/assets/guard.svg)
 
 <!-- drift:start -->
 Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, temperature 0, 50 tasks per cell.
@@ -40,7 +46,11 @@ Details, the second results table and the limits of the test are in [tool-drift-
 
 A support-ticket agent gets a conditional task, for example "if the ticket is pending, set its priority to high". It reads the ticket, decides and writes the whole record back. Between the read and the write an external actor changes the ticket. The agent's write is built from a record that no longer exists, the service accepts it, and the other change is gone.
 
+![The agent reads the ticket, a person approves it, the agent writes its old copy back, the service answers OK and the approval is gone](agent-stale-write-guard/assets/failure.svg)
+
 With the guard on, the tool executor attaches the version from the agent's last read to the write, and the store applies it as one conditional statement, `UPDATE ... WHERE id = ? AND version = ?`. If the version moved, nothing is written and the agent gets a conflict. The model never supplies the version.
+
+![The write carries the version the agent read, matches no row and is rejected, so the approval survives](agent-stale-write-guard/assets/guard.svg)
 
 <!-- stale:start -->
 Model `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`, Q4_K_M GGUF from bartowski/Qwen2.5-7B-Instruct-GGUF, temperature 0, 50 tasks per condition.
