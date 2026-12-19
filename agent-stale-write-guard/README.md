@@ -256,3 +256,7 @@ assets/    figures, drawn by assets/build.py at the top level
 tests/     store and service, scorer, scripted fault injection through the agent path
 runs/      one transcript per condition and task
 ```
+
+## Authorship
+
+The idea, the experiment design and the decisions about what to test and what to report are the author's. An AI coding assistant helped write the code, run the evaluations and edit the text.

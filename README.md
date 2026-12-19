@@ -82,6 +82,10 @@ make reproduce                 # needs an OpenAI-compatible endpoint with tool c
 
 `make reproduce` reads `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. From the top level, `make test` runs both test suites and `make readme` refills the tables above from the two `results.json` files.
 
+## Authorship
+
+The idea, the experiment design and the decisions about what to test and what to report are the author's. An AI coding assistant helped write the code, run the evaluations and edit the text. Every number comes from the saved runs and `results.json`, so it can be checked without trusting either.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

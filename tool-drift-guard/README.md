@@ -193,3 +193,7 @@ tests/     service, guard, scorer (with planted wrong states), README rules
 runs/      one transcript per task per cell
 assets/    README artwork, drawn by assets/build.py
 ```
+
+## Authorship
+
+The idea, the experiment design and the decisions about what to test and what to report are the author's. An AI coding assistant helped write the code, run the evaluations and edit the text.
