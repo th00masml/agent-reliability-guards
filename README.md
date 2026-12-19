@@ -79,6 +79,26 @@ The evaluation runs the same tasks in four cells: both API versions, each with a
 ![The four cells: baseline, no harm, the failure, the fix](assets/cells.svg)
 
 <!-- results:start -->
+| Cell | Tasks | True success | False success | Recovery | Extra tool calls per task |
+| --- | --- | --- | --- | --- | --- |
+| v1, no guard | 50 | 50 | 0 | 0 | 1.0 |
+| v1, guard | 50 | 50 | 0 | 0 | 2.22 |
+| v2, no guard | 50 | 0 | 50 | 0 | 1.12 |
+| v2, guard | 50 | 0 | 0 | 0 | 1.0 |
+
+| Cell | Runs where the guard fired | Runs that left a wrong event behind | Runs with a duplicate event |
+| --- | --- | --- | --- |
+| v1, no guard | 0 | 0 | 11 |
+| v1, guard | 0 | 0 | 11 |
+| v2, no guard | 0 | 50 | 0 |
+| v2, guard | 50 | 50 | 0 |
+
+Checks:
+
+- v1 without guard reaches the threshold: holds (50 of 50, threshold 45).
+- v1 with guard does not score lower than v1 without: holds (50 against 50).
+
+![False success on v2, guard off against guard on](figures/false_success_v2.png)
 <!-- results:end -->
 
 How to read the columns. All of them come from the service store after the run, plus two flags from the run record (the final status and whether the guard fired). No model judges anything.
@@ -95,6 +115,12 @@ The service has no delete endpoint. A run that recovers by creating a second eve
 ## What this was tested on
 
 <!-- setup:start -->
+- Model: `Qwen2.5-7B-Instruct-Q4_K_M-GGUF`
+- Tasks: 50, generated from seed 20250314
+- Temperature: 0
+- Turn limit per run: 8
+- Tool schema: written from v1
+- Drift: field rename: attendees -> invitees, unknown fields dropped
 <!-- setup:end -->
 
 The model was served on CPU by the llama.cpp server through its OpenAI-compatible endpoint, not by vLLM. The service is the mock in `service/`, run in process with a fresh store for every task. The transcripts under `runs/` are the ones the tables were computed from.
