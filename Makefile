@@ -1,18 +1,11 @@
 PYTHON ?= python
 
-.PHONY: reproduce test tasks report
-
-# Runs all four cells against the endpoint in LLM_BASE_URL, then writes
-# results.json, the chart and the README table.
-reproduce: tasks
-	$(PYTHON) -m eval.run
-	$(PYTHON) -m eval.report
-
-tasks:
-	$(PYTHON) -m tasks.generate
-
-report:
-	$(PYTHON) -m eval.report
+.PHONY: test readme
 
 test:
-	$(PYTHON) -m pytest -q
+	$(MAKE) -C tool-drift-guard test PYTHON=$(PYTHON)
+	$(MAKE) -C agent-stale-write-guard test PYTHON=$(PYTHON)
+
+# Refills the tables in the top-level README from the two results.json files.
+readme:
+	$(PYTHON) build_readme.py
