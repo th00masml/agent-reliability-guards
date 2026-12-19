@@ -4,6 +4,8 @@
 
 A small reproduction of one agent failure and one fix for it.
 
+![](assets/divider.svg)
+
 ## The failure
 
 A tool's API changes without notice: the calendar service renames `attendees` to `invitees`.
@@ -12,11 +14,15 @@ The service drops the field it does not know, returns a success status and store
 The agent reads the success status and tells the user the meeting is scheduled.
 Nothing in the exchange is an error, so nothing gets noticed.
 
-![Animated diagram of the failure and of the guard reading the event back](assets/failure.svg)
+![The agent sends the old field name, the service drops it and answers OK, and the agent reports done](assets/failure.svg)
+
+![](assets/divider.svg)
 
 ## The fix
 
 A read-after-write guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call, the guard reads the resource back and compares.
+
+![The guard forwards the call, reads the stored event back, compares and returns a diff to the agent](assets/guard.svg)
 
 ```python
 GUARDED_TOOLS = {
@@ -46,6 +52,8 @@ A run cannot end as `done` while a postcondition is failing. The loop rejects th
 
 The agent also has a read-only `get_event` tool. It is the only way the agent can find out what the service stores now, so it is the only path to recovery. The guard does not help with that part.
 
+![](assets/divider.svg)
+
 ## How to run
 
 ```
@@ -62,7 +70,13 @@ make reproduce
 
 To run the service on its own: `CALENDAR_API_VERSION=v2 uvicorn service.app:app`.
 
+![](assets/divider.svg)
+
 ## Results
+
+The evaluation runs the same tasks in four cells: both API versions, each with and without the guard.
+
+![The four cells: baseline, no harm, the failure, the fix](assets/cells.svg)
 
 <!-- results:start -->
 <!-- results:end -->
@@ -76,12 +90,16 @@ How to read the columns. All of them come from the service store after the run, 
 
 The service has no delete endpoint. A run that recovers by creating a second event leaves the first, wrong event in the store. Such a run counts as a true success here, and the second table shows how often a wrong event was left behind.
 
+![](assets/divider.svg)
+
 ## What this was tested on
 
 <!-- setup:start -->
 <!-- setup:end -->
 
 The model was served on CPU by the llama.cpp server through its OpenAI-compatible endpoint, not by vLLM. The service is the mock in `service/`, run in process with a fresh store for every task. The transcripts under `runs/` are the ones the tables were computed from.
+
+![](assets/divider.svg)
 
 ## What it was not tested on
 
@@ -97,7 +115,11 @@ The people check finds email addresses by value. That is what lets it survive a 
 
 This is a reproduction for study. It is not production-ready and should not be read as evidence about agents in general.
 
+![](assets/divider.svg)
+
 ## Layout
+
+![How the directories of the repo feed into each other](assets/pipeline.svg)
 
 ```
 service/   mock calendar, both API versions behind CALENDAR_API_VERSION
@@ -107,5 +129,5 @@ tasks/     seeded task generator and the generated tasks
 eval/      runner for the four cells, scorer, report
 tests/     service, guard, scorer (with planted wrong states), README rules
 runs/      one transcript per task per cell
-assets/    pixel-art banner and animated diagram, drawn by assets/build.py
+assets/    README artwork, drawn by assets/build.py
 ```
