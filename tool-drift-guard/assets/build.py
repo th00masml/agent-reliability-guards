@@ -31,6 +31,13 @@ FONT = {
     "U": "10001 10001 10001 10001 10001 10001 01110",
     "A": "01110 10001 10001 11111 10001 10001 10001",
     "-": "00000 00000 00000 11111 00000 00000 00000",
+    " ": "00000 00000 00000 00000 00000 00000 00000",
+    "E": "11111 10000 10000 11110 10000 10000 11111",
+    "N": "10001 11001 10101 10011 10001 10001 10001",
+    "B": "11110 10001 10001 11110 10001 10001 11110",
+    "Y": "10001 10001 01010 00100 00100 00100 00100",
+    "S": "01111 10000 10000 01110 00001 00001 11110",
+    "W": "10001 10001 10001 10101 10101 11011 10001",
 }
 
 
@@ -167,11 +174,14 @@ def marching(a, b, col, dur=1.6, step=24):
 
 # ---------- figures ----------
 
-def banner() -> str:
+def scene(lines, kana, sub, label) -> str:
+    """The banner scene. Extra title lines push the scenery down."""
     rng = random.Random(3)
     GW, GH, horizon = W // P, 52, 38
-    H = GH * P
-    o = [svg_open(H, "tool-drift-guard")]
+    shift = 9 * (len(lines) - 1)
+    total = GH + shift
+    H = total * P
+    o = [svg_open(H, label), px(0, 0, GW, shift + 1, INK), f'<g transform="translate(0,{shift * P})">']
     bands = [(0, INK), (15, DUSK), (22, PLUM), (30, ROSE), (35, PEACH)]
     for i, (y, col) in enumerate(bands):
         end = bands[i + 1][0] if i + 1 < len(bands) else horizon
@@ -221,25 +231,31 @@ def banner() -> str:
     fx = tx + 8
     o += [px(fx - 2, 34, 5, 1, PEACH), px(fx - 1, 33, 3, 1, PEACH), px(fx, 35, 1, 1, INK),
           px(fx, 36, 1, 1, SNOW), px(fx, 37, 1, 3, INK)]
-    title = "TOOL-DRIFT-GUARD"
-    gx, gy = (GW - len(title) * 7 + 2) // 2, 5
-    o.append(f'<g opacity="0.75">{word(title, gx + 1, gy + 1, PINK)}</g>')
-    o.append(f'<g opacity="0.6">{word(title, gx - 1, gy, AQUA)}'
-             + '<animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="4s" '
-               f'values="0,0;-{P},0;0,0;0,0;{P},0;0,0" repeatCount="indefinite"/></g>')
-    o.append(word(title, gx, gy, SNOW))
-    o.append(f'<text x="{W // 2}" y="{17 * P}" {MONO} font-size="22" text-anchor="middle" fill="{PEACH}" '
-             f'letter-spacing="10">{blink([1, 1, 1, 0.4, 1, 1, 1, 1, 0.7, 1], 6)}書いたら、読み返す</text>')
-    o.append(text(W // 2, 47 * P, "ONE AGENT FAILURE, REPRODUCED AND FIXED", MIST, 17, spacing=6))
-    values = ";".join(f"0,{i * P}" for i in range(GH))
+    o.append("</g>")
+    for i, title in enumerate(lines):
+        gx, gy = (GW - len(title) * 7 + 2) // 2, 5 + 9 * i
+        o.append(f'<g opacity="0.75">{word(title, gx + 1, gy + 1, PINK)}</g>')
+        o.append(f'<g opacity="0.6">{word(title, gx - 1, gy, AQUA)}'
+                 + '<animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="4s" '
+                   f'values="0,0;-{P},0;0,0;0,0;{P},0;0,0" repeatCount="indefinite"/></g>')
+        o.append(word(title, gx, gy, SNOW))
+    o.append(f'<text x="{W // 2}" y="{(17 + shift) * P}" {MONO} font-size="22" text-anchor="middle" fill="{PEACH}" '
+             f'letter-spacing="10">{blink([1, 1, 1, 0.4, 1, 1, 1, 1, 0.7, 1], 6)}{kana}</text>')
+    o.append(text(W // 2, (47 + shift) * P, sub, MIST, 17, spacing=6))
+    values = ";".join(f"0,{i * P}" for i in range(total))
     drops = []
-    for _ in range(90):
-        x, y = rng.randrange(GW), rng.randrange(GH)
-        drops += [px(x, y, 1, 2, MIST), px(x, y - GH, 1, 2, MIST)]
+    for _ in range(90 + 2 * shift):
+        x, y = rng.randrange(GW), rng.randrange(total)
+        drops += [px(x, y, 1, 2, MIST), px(x, y - total, 1, 2, MIST)]
     o.append(f'<g opacity="0.4">{"".join(drops)}<animateTransform attributeName="transform" type="translate" '
              f'calcMode="discrete" dur="2.6s" values="{values}" repeatCount="indefinite"/></g>')
     o.append("</svg>")
     return "\n".join(o)
+
+
+def banner() -> str:
+    return scene(["TOOL-DRIFT-GUARD"], "書いたら、読み返す",
+                 "ONE AGENT FAILURE, REPRODUCED AND FIXED", "tool-drift-guard")
 
 
 def failure() -> str:
