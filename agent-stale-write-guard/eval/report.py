@@ -61,8 +61,8 @@ def results_block(results: dict[str, Any]) -> str:
         "",
         "Conditions C and D by kind of external change:",
         "",
-        "| Condition | External change | Runs | Stale writes accepted | Stale writes rejected | Lost updates | Acted on a condition that no longer held | Runs with corruption prevented | Success | Success after a rejection | Explicit failures | False success |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Condition | External change | Runs | Stale writes accepted | Stale writes rejected | Lost updates | Acted on a condition that no longer held | Runs with corruption prevented | Success | Success with a rejected write | Read again after a rejection | Explicit failures | False success |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for name in ("C_conflict_noguard", "D_conflict_guard"):
         for kind, k in conditions[name]["by_injection_kind"].items():
@@ -71,7 +71,8 @@ def results_block(results: dict[str, Any]) -> str:
                 f"| {LABELS[name]} | {KIND_LABELS[kind]} | {n} | {k['stale_writes_accepted']} | "
                 f"{k['stale_writes_rejected']} | {of(k['lost_updates'], n)} | "
                 f"{of(k['acted_on_stale_condition'], n)} | {of(k['corruption_prevented'], n)} | "
-                f"{of(k['success'], n)} | {of(k['success_after_rejection'], n)} | "
+                f"{of(k['success'], n)} | {of(k['success_with_rejected_write'], n)} | "
+                f"{of(k['reread_after_rejection'], n)} | "
                 f"{of(k['explicit_failures'], n)} | {of(k['false_success'], n)} |")
 
     a, b = conditions["A_clean_noguard"], conditions["B_clean_guard"]
@@ -89,9 +90,21 @@ def results_block(results: dict[str, Any]) -> str:
         f"- With a concurrent change and the guard, {of(d['lost_updates'], n)} runs lost the update. "
         f"The guard rejected {d['stale_writes_rejected']} stale writes, and the external change survived a "
         f"rejection in {of(d['corruption_prevented'], n)} runs.",
-        f"- Prevention is not completion. In condition D the agent succeeded in {of(d['success'], n)} runs, "
-        f"ended with status failed in {of(d['explicit_failures'], n)} runs and said done after a failed run "
-        f"in {of(d['false_success'], n)} runs.",
+        f"- Prevention is not completion. After a rejection the agent read the ticket again in "
+        f"{of(d['reread_after_rejection'], n)} runs of condition D and ended with status failed in "
+        f"{of(d['explicit_failures'], n)}. It said done after a failed run in {of(d['false_success'], n)}.",
+    ]
+    inv = d["by_injection_kind"].get("invalidates_condition")
+    unr = d["by_injection_kind"].get("unrelated_field")
+    if inv and unr:
+        lines.append(
+            f"- Condition D counts {of(d['success'], n)} successes: {of(inv['success'], inv['tasks'])} where the "
+            f"external change invalidated the condition and {of(unr['success'], unr['tasks'])} where it touched an "
+            f"unrelated field. Where the condition was invalidated, leaving the ticket alone is the right outcome, "
+            f"so a run in which the agent stops after the rejection ends in the right state without the agent "
+            f"having checked anything. Read these successes together with the column that says how often the "
+            f"agent read the ticket again.")
+    lines += [
     ]
     return "\n".join(lines)
 

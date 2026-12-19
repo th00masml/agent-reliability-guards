@@ -54,6 +54,17 @@ def external_actor(store: TicketStore, task: dict[str, Any], log: dict[str, Any]
     return act
 
 
+def reread_after_rejection(record: dict[str, Any]) -> bool:
+    """True if the agent read the ticket again after a write was rejected."""
+    rejected = False
+    for message in record["messages"]:
+        if message["role"] == "tool" and json.loads(message["content"]).get("http_status") in (409, 428):
+            rejected = True
+        elif rejected and any(c["function"]["name"] == "get_ticket" for c in message.get("tool_calls", [])):
+            return True
+    return False
+
+
 def run_one(llm: Any, task: dict[str, Any], inject: bool, guard: bool, workdir: str) -> dict[str, Any]:
     store = TicketStore(str(Path(workdir) / f"{task['task_id']}_{int(inject)}{int(guard)}.sqlite"))
     store.insert(task["ticket_id"], **task["initial"])
@@ -97,7 +108,7 @@ def main() -> None:
                     record = run_one(llm, task, inject, guard, workdir)
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(json.dumps(record, indent=2) + "\n")
-                rows.append(record["score"])
+                rows.append({**record["score"], "reread_after_rejection": reread_after_rejection(record)})
                 print(f"{name} {task['task_id']} {record['score']['outcome']}", flush=True)
             conditions[name] = {"concurrent_modification": inject, "guard": guard, **aggregate(rows)}
 

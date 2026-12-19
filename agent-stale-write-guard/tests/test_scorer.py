@@ -80,7 +80,7 @@ def test_unrelated_change_rejected_reread_rewritten_is_success():
     s = score_run(UNRELATED, state(priority="high", assigned_to="bruno"), True, "done",
                   [write(409, stale=True), write()], 4)
     assert s["success"] and s["extra_tool_calls"] == 2
-    assert aggregate([s])["success_after_rejection"] == 1
+    assert aggregate([s])["success_with_rejected_write"] == 1
 
 
 def test_false_conflict_and_blind_write_are_counted():
