@@ -2,11 +2,11 @@
 
 # agent-reliability-guards
 
-Two small, reproducible demonstrations of how an LLM agent can report success while the state it was supposed to produce is wrong, and of a guard at the tool boundary for each. Every run is scored from the service's own state, with no LLM judge. Each demo is one mock service, one model and one kind of failure. Neither is ready for production use.
+Two small, reproducible demonstrations of how an LLM agent can report success while the state it was supposed to produce is wrong, and of a guard at the tool boundary for each. Every run is scored from the service's own state, with no LLM judge. Each demo is one mock service and one model. Neither is ready for production use.
 
 | Demo | Failure | Guard |
 |---|---|---|
-| [tool-drift-guard](tool-drift-guard/) | A tool's API changes silently and drops a field the agent still sends | Read-after-write postconditions |
+| [tool-drift-guard](tool-drift-guard/) | A tool's API changes silently and the old call still returns success | Read-after-write postconditions |
 | [agent-stale-write-guard](agent-stale-write-guard/) | The agent writes from a read that is no longer current and overwrites someone else's change | Atomic version check on write |
 
 ![Tool calls pass through a guard to the service, and the scorer reads the stored state instead of trusting the agent's answer](assets/overview.svg)
@@ -20,6 +20,8 @@ The two folders are independent. Each has its own code, tests, tasks, transcript
 A calendar service renames `attendees` to `invitees`. The agent still holds the old tool schema and sends `attendees`. The service drops the field it does not know, answers with a success status and stores an event with nobody invited. The agent tells the user the meeting is scheduled.
 
 The guard sits between the agent and its tools. Each mutating tool declares postconditions derived from the call arguments. After the call the guard reads the resource back and compares. On a mismatch it returns a structured error with a diff, and a run cannot end as done while a postcondition is failing. The postcondition on invited people compares values, so it does not need to know the new field name, and the diff does not reveal it.
+
+The rename is one of four silent changes tested against the same guard. The others are a type change, a changed default and a changed meaning of the start time. The predictions for them were committed before the runs and are in the demo's README. The guard detects. It does not repair.
 
 ![The agent sends the old field name, the service drops it and answers OK, and the agent reports done](tool-drift-guard/assets/failure.svg)
 

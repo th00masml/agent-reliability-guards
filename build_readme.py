@@ -13,29 +13,47 @@ def of(count: int, n: int) -> str:
 
 def drift_block() -> str:
     r = json.loads((ROOT / "tool-drift-guard" / "results.json").read_text())
-    labels = {"v1_noguard": ("v1, schema matches", "no"), "v1_guard": ("v1, schema matches", "yes"),
-              "v2_noguard": ("v2, field renamed", "no"), "v2_guard": ("v2, field renamed", "yes")}
+    services = {"v1": "v1, schema matches", "v2": "v2, field renamed", "v3": "v3, type changed",
+                "v4": "v4, default changed", "v5": "v5, meaning changed"}
+    cells = r["cells"]
     lines = [f"Model `{r['meta']['model']}`, temperature {r['meta']['temperature']}, "
              f"{r['meta']['n_tasks']} tasks per cell.", "",
              "| Service | Guard | True success | False success | Guard fired | Recovery | Wrong event left behind |",
              "|---|---|---|---|---|---|---|"]
-    for name, (service, guard) in labels.items():
-        c = r["cells"].get(name)
-        if c is None:      # a run that stopped at the baseline check has fewer cells
-            continue
-        n = c["n"]
-        lines.append(f"| {service} | {guard} | {of(c['true_success'], n)} | {of(c['false_success'], n)} | "
-                     f"{of(c['guard_fired_runs'], n)} | {of(c['recovery'], n)} | "
-                     f"{of(c['runs_with_leftover_wrong_events'], n)} |")
-    g = r["cells"].get("v2_guard")
-    if g is None:
-        lines += ["", "The run stopped before all four cells were measured, so only the cells above are reported."]
+    for version, service in services.items():
+        for key, guard in ((f"{version}_noguard", "no"), (f"{version}_guard", "yes")):
+            c = cells.get(key)
+            if c is None:      # a run that stopped at the baseline check has fewer cells
+                continue
+            n = c["n"]
+            lines.append(f"| {service} | {guard} | {of(c['true_success'], n)} | {of(c['false_success'], n)} | "
+                         f"{of(c['guard_fired_runs'], n)} | {of(c['recovery'], n)} | "
+                         f"{of(c['runs_with_leftover_wrong_events'], n)} |")
+    changed = [v for v in services if v != "v1" and f"{v}_guard" in cells]
+    if not changed:
+        lines += ["", "The run stopped before the changed API versions were measured, so only the cells above are reported."]
         return "\n".join(lines)
-    lines += ["", f"After the rename the guard fired in {of(g['guard_fired_runs'], g['n'])} runs and "
-                  f"{of(g['false_success'], g['n'])} runs ended as a false success. "
-                  f"{of(g['recovery'], g['n'])} runs recovered, and the wrong event stayed in the service in "
-                  f"{of(g['runs_with_leftover_wrong_events'], g['n'])}. The guard turns a silent failure into a "
-                  f"reported one. It does not repair the call and it does not clean up."]
+    caught = [v for v in changed if cells[f"{v}_guard"]["guard_fired_runs"] == cells[f"{v}_guard"]["n"]]
+    missed = [v for v in changed if cells[f"{v}_guard"]["guard_fired_runs"] == 0]
+    mixed = [v for v in changed if v not in caught and v not in missed]
+    recovered = sum(cells[f"{v}_guard"]["recovery"] for v in changed)
+    total = sum(cells[f"{v}_guard"]["n"] for v in changed)
+    names = lambda vs: ", ".join(f"`{v}`" for v in vs)
+    parts = []
+    if caught:
+        parts.append(f"The guard fired in every run on {names(caught)}.")
+    if missed:
+        parts.append(f"It fired in no run on {names(missed)}, where the stored event is exactly what the call asked for.")
+    if mixed:
+        parts.append(f"It fired in some runs on {names(mixed)}.")
+    base = cells.get("v1_guard")
+    if base is not None:
+        parts.append(f"On the unchanged API it raised a false alarm in {of(base['runs_with_false_alarm'], base['n'])} runs "
+                     f"and stayed silent in the {base['runs_with_duplicate_events']} runs where the model created the event twice.")
+    parts.append(f"{of(recovered, total)} runs with a changed API went on to a correct state. The guard turns a silent "
+                 f"failure into a reported one where the change touches something the call stated. It does not repair "
+                 f"the call and it does not clean up.")
+    lines += ["", " ".join(parts)]
     return "\n".join(lines)
 
 
