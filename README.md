@@ -9,6 +9,17 @@ Two small, reproducible demonstrations of how an LLM agent can report success wh
 | [tool-drift-guard](tool-drift-guard/) | A tool's API changes silently and the old call still returns success | Read-after-write postconditions |
 | [agent-stale-write-guard](agent-stale-write-guard/) | The agent writes from a read that is no longer current and overwrites someone else's change | Atomic version check on write |
 
+## In short
+
+Both demos ask the same question: the agent says it is done, is the state actually right? Both score the answer from the service's own store.
+
+<!-- short:start -->
+- **tool-drift-guard.** 4 silent API changes. Without the guard the agent reported success on a wrong calendar in 200 of 200 runs, with the guard in 50 of 200. The guard caught 3 of the 4 changes in every run and missed 1 in every run, a changed default that no check written from the call can see. It repaired nothing: 0 of 200 guarded runs reached a correct state.
+- **agent-stale-write-guard.** A ticket changes between the agent's read and its write. Without the guard 50 of 50 runs overwrote the other change and reported success, with the guard 0 of 50. The guard rejects the stale write and stops there. It does not finish the task: the agent ended 50 of 50 of those runs with status failed.
+<!-- short:end -->
+
+To see the first failure and its guard in a few seconds, with no model: `make demo`.
+
 ![Tool calls pass through a guard to the service, and the scorer reads the stored state instead of trusting the agent's answer](assets/overview.svg)
 
 The two folders are independent. Each has its own code, tests, tasks, transcripts, `results.json`, README and Makefile.
@@ -79,16 +90,23 @@ Details, results by kind of external change, example transcripts and limitations
 
 ## How to run
 
-Each demo runs from its own folder:
+No model is needed for any of this:
+
+```
+pip install -r tool-drift-guard/requirements.txt -r agent-stale-write-guard/requirements.txt
+make demo      # the API drift failure and its guard, one call per API version
+make test      # both test suites
+make verify    # recompute the tool-drift-guard scores from the saved transcripts
+```
+
+To run an agent yourself, go into a demo's folder. This needs an OpenAI-compatible endpoint with tool calling, set through `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`:
 
 ```
 cd tool-drift-guard            # or agent-stale-write-guard
-pip install -r requirements.txt
-make test                      # no model needed
-make reproduce                 # needs an OpenAI-compatible endpoint with tool calling
+make reproduce
 ```
 
-`make reproduce` reads `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. From the top level, `make test` runs both test suites and `make readme` refills the tables above from the two `results.json` files.
+`make reproduce` replaces that demo's transcripts and `results.json`. The tool-drift-guard README shows how to do a short run into a scratch folder first. From the top level, `make readme` refills the generated parts of this file from the two `results.json` files.
 
 ## Authorship
 
