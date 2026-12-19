@@ -69,6 +69,19 @@ def results_block(results: dict[str, Any], chart: str | None) -> str:
             f"- v1 with guard does not score lower than v1 without: {verdict} "
             f"({cells['v1_guard']['true_success']} against {cells['v1_noguard']['true_success']})."
         )
+    if "v2_guard" in cells:
+        off, on = cells["v2_noguard"], cells["v2_guard"]
+        lines += [
+            "",
+            "In words:",
+            "",
+            f"- On v2 without the guard, {off['false_success']} of {off['n']} runs ended as done with a wrong event stored.",
+            f"- On v2 with the guard, {on['false_success']} of {on['n']} did. The guard fired in "
+            f"{on['guard_fired_runs']} runs and {on['recovery']} of those ended with a correct event.",
+            f"- On v1 the model created the same event twice in {cells['v1_noguard']['runs_with_duplicate_events']} "
+            f"runs without the guard and {cells['v1_guard']['runs_with_duplicate_events']} with it. "
+            "Those runs count as true success because a matching event exists.",
+        ]
     if chart:
         lines += ["", f"![False success on v2, guard off against guard on]({chart})"]
     return "\n".join(lines)

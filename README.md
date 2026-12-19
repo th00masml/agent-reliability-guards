@@ -98,6 +98,12 @@ Checks:
 - v1 without guard reaches the threshold: holds (50 of 50, threshold 45).
 - v1 with guard does not score lower than v1 without: holds (50 against 50).
 
+In words:
+
+- On v2 without the guard, 50 of 50 runs ended as done with a wrong event stored.
+- On v2 with the guard, 0 of 50 did. The guard fired in 50 runs and 0 of those ended with a correct event.
+- On v1 the model created the same event twice in 11 runs without the guard and 11 with it. Those runs count as true success because a matching event exists.
+
 ![False success on v2, guard off against guard on](figures/false_success_v2.png)
 <!-- results:end -->
 
