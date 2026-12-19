@@ -94,6 +94,10 @@ def replace_block(text: str, name: str, body: str) -> str:
 
 
 def draw_chart(results: dict[str, Any], path: Path) -> bool:
+    """One bar chart: false success on v2, guard off against guard on.
+
+    Colours follow the README artwork (assets/build.py).
+    """
     cells = results["cells"]
     if "v2_noguard" not in cells or "v2_guard" not in cells:
         return False
@@ -101,20 +105,32 @@ def draw_chart(results: dict[str, Any], path: Path) -> bool:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    labels = ["guard off", "guard on"]
-    values = [cells["v2_noguard"]["false_success"], cells["v2_guard"]["false_success"]]
+    ink, dusk, plum, mist, snow, pink, mint = (
+        "#15102b", "#2a2350", "#4b3a70", "#8fb8c4", "#e8e4ee", "#f29bbd", "#a8e6b0")
+    labels = ["guard on", "guard off"]
+    values = [cells["v2_guard"]["false_success"], cells["v2_noguard"]["false_success"]]
     n = cells["v2_noguard"]["n"]
-    fig, ax = plt.subplots(figsize=(4.5, 3.6))
-    bars = ax.bar(labels, values, color="#3b6ea5", width=0.55)
-    ax.bar_label(bars, padding=3)
-    ax.set_ylim(0, n * 1.1)
-    ax.set_ylabel(f"false successes (of {n} tasks)")
-    ax.set_title("False success on v2")
-    for side in ("top", "right"):
+
+    plt.rcParams["font.family"] = "monospace"
+    fig, ax = plt.subplots(figsize=(12.8, 3.6), facecolor=ink)
+    ax.set_facecolor(ink)
+    ax.barh(labels, [n, n], color=dusk, height=0.5)                    # the full scale, as a track
+    bars = ax.barh(labels, values, color=[mint, pink], height=0.5)
+    for bar, value in zip(bars, values):
+        ax.text(value + n * 0.012, bar.get_y() + bar.get_height() / 2, f"{value} of {n}",
+                va="center", ha="left", color=snow, fontsize=15, fontweight="bold")
+    ax.set_xlim(0, n * 1.12)
+    ax.set_xlabel("runs that ended as done with a wrong event stored", color=mist, fontsize=12, labelpad=10)
+    ax.set_title("FALSE SUCCESS ON v2", color=snow, fontsize=14, fontweight="bold", loc="left", pad=14)
+    ax.tick_params(colors=mist, labelsize=13, length=0)
+    for label in ax.get_yticklabels():
+        label.set_color(snow)
+    for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(plum)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=160)
+    fig.savefig(path, dpi=100, facecolor=ink)
     plt.close(fig)
     return True
 
